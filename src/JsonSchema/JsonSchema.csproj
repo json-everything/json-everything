@@ -89,6 +89,11 @@
     <Version>3.1.0</Version>
   </PropertyGroup>
 
+  <PropertyGroup Condition="'$(ResourceLanguage)' == 'hu-HU'">
+    <Description>JsonSchema.Net Locale Hungarian (hu-HU)</Description>
+    <Version>1.0.0</Version>
+  </PropertyGroup>
+
   <PropertyGroup Condition="'$(ResourceLanguage)' == 'it'">
     <Description>JsonSchema.Net Locale Italian (it)</Description>
     <Version>2.1.0</Version>
