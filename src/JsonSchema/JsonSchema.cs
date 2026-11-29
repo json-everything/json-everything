@@ -395,7 +395,7 @@ public class JsonSchema : IBaseDocument
 #pragma warning disable CS0618 // Type or member is obsolete
 			FormatRegistry = options.FormatRegistry ?? _buildOptions.Dialect.FormatRegistry ?? FormatRegistry.Global,
 #pragma warning restore CS0618 // Type or member is obsolete
-			RefIgnoresSiblingKeywords = _dialect?.RefIgnoresSiblingKeywords ?? false,
+			RefIgnoresSiblingKeywords = _dialect?.RefIgnoresSiblingKeywords ?? _buildOptions.Dialect.RefIgnoresSiblingKeywords,
 			InstanceRoot = instance,
 			Instance = instance,
 			EvaluationPath = JsonPointer.Empty,
