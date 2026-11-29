@@ -4,6 +4,10 @@ title: JsonSchema.Net
 icon: fas fa-tag
 order: "09.01"
 ---
+# [9.7.1](https://github.com/json-everything/json-everything/pull/1080) {#release-schema-9.7.1}
+
+[#1079](https://github.com/json-everything/json-everything/issues/1079) - Fixes `$ref` handling when the `$schema` of a document differs from `BuildOptions.Dialect`. A JSON Pointer `$ref` target, such as `#/definitions/foo`, is now built with the dialect of the document that contains it, so a target with an unknown keyword in a 2020-12 document no longer fails to build. Keywords next to `$ref` in a draft 6 or draft 7 document are now ignored, as those drafts require. Thanks to [@AndrewNowosad](https://github.com/AndrewNowosad) for the fix.
+
 # [9.7.0](https://github.com/json-everything/json-everything/pull/1077) {#release-schema-9.7.0}
 
 Add .Net 11.0 support.

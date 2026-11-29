@@ -14,7 +14,7 @@
     <IncludeSharedPackageFiles>false</IncludeSharedPackageFiles>
 
     <PackageId>JsonSchema.Net</PackageId>
-    <JsonSchemaNetVersion>9.7.0</JsonSchemaNetVersion>
+    <JsonSchemaNetVersion>9.7.1</JsonSchemaNetVersion>
     <AssemblyVersion>9.0.0.0</AssemblyVersion>
     <FileVersion>$(JsonSchemaNetVersion)</FileVersion>
     <Version>$(JsonSchemaNetVersion)</Version>
