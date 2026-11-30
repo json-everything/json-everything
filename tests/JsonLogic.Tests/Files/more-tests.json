@@ -90,6 +90,9 @@
 	[ {"substr": [false, 4.4]}, {}, "e" ],
 	[ {"substr": [["jsonlogic"], 4.4]}, {}, "logic" ],
 	[ {"substr": [["jsonlogic", "test"], 4.4]}, {}, "logic,test" ],
+	[ {"substr": ["hello", -10, 2]}, {}, "he" ],
+	[ {"substr": ["ab", -10, -1]}, {}, "a" ],
+	[ {"substr": ["jsonlogic", -10]}, {}, "jsonlogic" ],
 	[ {"reduce":[
 			[1,2,3,4,5],
 			{"+":[{"var":"current"}, {"var":"accumulator"}]},

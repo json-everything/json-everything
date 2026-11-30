@@ -69,7 +69,6 @@ public class SubstrRule : Rule, IRule
 
 		var numberStart = (int)start;
 
-		if (numberStart < -input.Length) return input;
 		if (numberStart < 0)
 			numberStart = Math.Max(input.Length + numberStart, 0);
 		if (numberStart >= input.Length) return string.Empty;
@@ -99,7 +98,6 @@ public class SubstrRule : Rule, IRule
 
 		var numberStart = (int)start;
 
-		if (numberStart < -input.Length) return input;
 		if (numberStart < 0)
 			numberStart = Math.Max(input.Length + numberStart, 0);
 		if (numberStart >= input.Length) return string.Empty;
