@@ -41,14 +41,10 @@ public class StrictEqualsRule : Rule, IRule
 	/// Applies the rule to the input data.
 	/// </summary>
 	/// <param name="data">The input data.</param>
-	/// <param name="contextData">
-	///     Optional secondary data.  Used by a few operators to pass a secondary
-	///     data context to inner operators.
-	/// </param>
 	/// <returns>The result of the rule.</returns>
-	public override JsonNode? Apply(JsonNode? data, JsonNode? contextData = null)
+	public override JsonNode? Apply(JsonNode? data)
 	{
-		return A.Apply(data, contextData).IsEquivalentTo(B.Apply(data, contextData));
+		return A.Apply(data).IsEquivalentTo(B.Apply(data));
 	}
 
 	JsonNode? IRule.Apply(JsonArray args, EvaluationContext context)

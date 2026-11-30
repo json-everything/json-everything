@@ -37,25 +37,19 @@ public class VariableRule : Rule, IRule
 	/// Applies the rule to the input data.
 	/// </summary>
 	/// <param name="data">The input data.</param>
-	/// <param name="contextData">
-	///     Optional secondary data.  Used by a few operators to pass a secondary
-	///     data context to inner operators.
-	/// </param>
 	/// <returns>The result of the rule.</returns>
-	public override JsonNode? Apply(JsonNode? data, JsonNode? contextData = null)
+	public override JsonNode? Apply(JsonNode? data)
 	{
 		if (Path == null) return data;
 
-		var path = Path.Apply(data, contextData);
+		var path = Path.Apply(data);
 		var pathString = path.Stringify()!;
-		if (pathString == string.Empty) return contextData ?? data;
+		if (pathString == string.Empty) return data;
 
-		var pointer = pathString == string.Empty ? JsonPointer.Empty : JsonPointer.Parse($"/{pathString.Replace('.', '/')}");
-		if (pointer.TryEvaluate(contextData ?? data, out var pathEval) ||
-			pointer.TryEvaluate(data, out pathEval))
-			return pathEval;
+		var pointer = JsonPointer.Parse($"/{pathString.Replace('.', '/')}");
+		if (pointer.TryEvaluate(data, out var pathEval)) return pathEval;
 
-		return DefaultValue?.Apply(data, contextData) ?? null;
+		return DefaultValue?.Apply(data) ?? null;
 	}
 
 	JsonNode? IRule.Apply(JsonArray args, EvaluationContext context)

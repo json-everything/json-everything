@@ -49,16 +49,12 @@ public class SubtractRule : Rule, IRule
 	/// Applies the rule to the input data.
 	/// </summary>
 	/// <param name="data">The input data.</param>
-	/// <param name="contextData">
-	///     Optional secondary data.  Used by a few operators to pass a secondary
-	///     data context to inner operators.
-	/// </param>
 	/// <returns>The result of the rule.</returns>
-	public override JsonNode? Apply(JsonNode? data, JsonNode? contextData = null)
+	public override JsonNode? Apply(JsonNode? data)
 	{
 		if (Items.Count == 0) return 0;
 
-		var value = Items[0].Apply(data, contextData);
+		var value = Items[0].Apply(data);
 		var number = value.Numberify();
 
 		if (number == null) return null;
@@ -69,7 +65,7 @@ public class SubtractRule : Rule, IRule
 
 		foreach (var item in Items.Skip(1))
 		{
-			value = item.Apply(data, contextData);
+			value = item.Apply(data);
 
 			number = value.Numberify();
 

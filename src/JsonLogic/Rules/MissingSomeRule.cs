@@ -45,15 +45,11 @@ public class MissingSomeRule : Rule, IRule
 	/// Applies the rule to the input data.
 	/// </summary>
 	/// <param name="data">The input data.</param>
-	/// <param name="contextData">
-	///     Optional secondary data.  Used by a few operators to pass a secondary
-	///     data context to inner operators.
-	/// </param>
 	/// <returns>The result of the rule.</returns>
-	public override JsonNode? Apply(JsonNode? data, JsonNode? contextData = null)
+	public override JsonNode? Apply(JsonNode? data)
 	{
-		var requiredCount = RequiredCount.Apply(data, contextData).Numberify() ?? 1;
-		var components = Components.Apply(data, contextData);
+		var requiredCount = RequiredCount.Apply(data).Numberify() ?? 1;
+		var components = Components.Apply(data);
 		if (components is not JsonArray arr)
 			arr = new JsonArray(components?.DeepClone());
 

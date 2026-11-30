@@ -59,17 +59,13 @@ public class SubstrRule : Rule, IRule
 	/// Applies the rule to the input data.
 	/// </summary>
 	/// <param name="data">The input data.</param>
-	/// <param name="contextData">
-	///     Optional secondary data.  Used by a few operators to pass a secondary
-	///     data context to inner operators.
-	/// </param>
 	/// <returns>The result of the rule.</returns>
-	public override JsonNode? Apply(JsonNode? data, JsonNode? contextData = null)
+	public override JsonNode? Apply(JsonNode? data)
 	{
 		var input = Input is LiteralRule { Value: null }
 			? "null"
-			: Input.Apply(data, contextData).Stringify() ?? string.Empty;
-		var start = Start.Apply(data, contextData).Numberify() ?? 0;
+			: Input.Apply(data).Stringify() ?? string.Empty;
+		var start = Start.Apply(data).Numberify() ?? 0;
 
 		var numberStart = (int)start;
 
@@ -80,7 +76,7 @@ public class SubstrRule : Rule, IRule
 
 		if (Count == null) return input[numberStart..];
 
-		var count = Count.Apply(data, contextData).Numberify() ?? 0;
+		var count = Count.Apply(data).Numberify() ?? 0;
 
 		var integerCount = (int)count;
 		var availableLength = input.Length - numberStart;

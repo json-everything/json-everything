@@ -58,15 +58,11 @@ public class LessThanEqualRule : Rule, IRule
 	/// Applies the rule to the input data.
 	/// </summary>
 	/// <param name="data">The input data.</param>
-	/// <param name="contextData">
-	///     Optional secondary data.  Used by a few operators to pass a secondary
-	///     data context to inner operators.
-	/// </param>
 	/// <returns>The result of the rule.</returns>
-	public override JsonNode? Apply(JsonNode? data, JsonNode? contextData = null)
+	public override JsonNode? Apply(JsonNode? data)
 	{
-		var a = A.Apply(data, contextData);
-		var b = B.Apply(data, contextData);
+		var a = A.Apply(data);
+		var b = B.Apply(data);
 
 		var av = a as JsonValue;
 		var bv = b as JsonValue;
@@ -91,7 +87,7 @@ public class LessThanEqualRule : Rule, IRule
 			return string.Compare(stringA, stringB, StringComparison.Ordinal) <= 0;
 		}
 
-		var c = C.Apply(data, contextData);
+		var c = C.Apply(data);
 		var cv = c as JsonValue;
 
 		if (av != null && av.TryGetValue(out stringA) &&
