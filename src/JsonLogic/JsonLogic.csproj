@@ -8,9 +8,9 @@
     <DocumentationFile>JsonLogic.xml</DocumentationFile>
 
     <GeneratePackageOnBuild>true</GeneratePackageOnBuild>
-    <Version>6.2.0</Version>
-    <FileVersion>6.2.0</FileVersion>
-    <AssemblyVersion>6.0.0.0</AssemblyVersion>
+    <Version>7.0.0</Version>
+    <FileVersion>7.0.0</FileVersion>
+    <AssemblyVersion>7.0.0.0</AssemblyVersion>
     <Description>JsonLogic built on the System.Text.Json namespace</Description>
     <PackageTags>json logic json-logic jsonlogic</PackageTags>
     <PackageReleaseNotes>Release notes can be found at https://docs.json-everything.net/rn-json-logic/</PackageReleaseNotes>

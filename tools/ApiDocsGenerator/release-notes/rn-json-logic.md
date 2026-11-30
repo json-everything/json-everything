@@ -12,6 +12,10 @@ Rule arguments are now read as in the JavaScript implementation.  `{"!": 0}` and
 
 [#1078](https://github.com/json-everything/json-everything/issues/1078), [#1090](https://github.com/json-everything/json-everything/issues/1090) - `max` and `min` now evaluate their first argument.  A `var` or a rule in the first position previously returned `null`.  Thanks to [@bardrop](https://github.com/bardrop) and [@josk1969-cpu](https://github.com/josk1969-cpu) for reporting.
 
+[#1078](https://github.com/json-everything/json-everything/issues/1078) - `substr` applies its length when the start is before the beginning of the string.  `{"substr": ["hello", -10, 2]}` now returns `"he"`.  It previously returned `"hello"`.  Thanks to [@bardrop](https://github.com/bardrop) for reporting.
+
+[#383](https://github.com/json-everything/json-everything/issues/383) - Inside `map`, `filter`, `reduce`, `all`, `some` and `none`, the inner rule reads only the current item, as in the JavaScript implementation.  `var`, `missing` and `missing_some` previously fell back to the root data when a key was missing from the item.  Thanks to [@Sykander](https://github.com/Sykander) for reporting.
+
 [#1091](https://github.com/json-everything/json-everything/issues/1091) - `log` now returns its first argument.  `{"log": [7]}` previously returned `[7]`.  Thanks to [@josk1969-cpu](https://github.com/josk1969-cpu) for reporting.
 
 Other changes:
@@ -22,10 +26,13 @@ Other changes:
 - `missing` and `missing_some` take their keys from the first argument when that argument is an array, and from all arguments otherwise.  Previously every argument was flattened all levels.
 - `filter` returns `[]` when its input is not an array.  `JsonLogic.Apply()` previously returned `false`.
 - `<` and `<=` with three arguments compare all three when the third evaluates to `null`.  `JsonLogic.Apply()` previously compared only the first two.
+- `var` with a negative array index, such as `"list.-1"`, returns `null`.  `JsonLogic.Apply()` previously threw.
 
 ## Breaking changes
 
-`IRule.Apply()` now takes its arguments as a `JsonArray` instead of a `JsonNode?`.  `{"!": true}` passes `[true]`.
+- `IRule.Apply()` now takes its arguments as a `JsonArray` instead of a `JsonNode?`.  `{"!": true}` passes `[true]`.
+- `Rule.Apply()` no longer takes a `contextData` parameter.  Iterators pass the current item as the data.
+- `EvaluationContext.TryFind()` reads only `CurrentValue`.  It previously searched every layer.
 
 # [6.2.0](https://github.com/json-everything/json-everything/pull/1077) {#release-logic-6.2.0}
 
