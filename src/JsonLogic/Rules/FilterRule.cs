@@ -44,19 +44,15 @@ public class FilterRule : Rule, IRule
 	/// Applies the rule to the input data.
 	/// </summary>
 	/// <param name="data">The input data.</param>
-	/// <param name="contextData">
-	///     Optional secondary data.  Used by a few operators to pass a secondary
-	///     data context to inner operators.
-	/// </param>
 	/// <returns>The result of the rule.</returns>
-	public override JsonNode? Apply(JsonNode? data, JsonNode? contextData = null)
+	public override JsonNode? Apply(JsonNode? data)
 	{
-		var input = Input.Apply(data, contextData);
+		var input = Input.Apply(data);
 
 		if (input is not JsonArray arr)
 			return new JsonArray();
 
-		return arr.Where(i => Rule.Apply(data, i).IsTruthy()).ToJsonArray();
+		return arr.Where(i => Rule.Apply(i).IsTruthy()).ToJsonArray();
 	}
 
 	JsonNode? IRule.Apply(JsonArray args, EvaluationContext context)

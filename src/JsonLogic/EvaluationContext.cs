@@ -41,10 +41,10 @@ public class EvaluationContext
 	}
 
 	/// <summary>
-	/// Attempts to resolve a variable path within the entire context.
+	/// Attempts to resolve a variable path within <see cref="CurrentValue"/>.
 	/// </summary>
 	/// <param name="path">The variable path.</param>
-	/// <param name="result">The result, if found; null otherwise..</param>
+	/// <param name="result">The result, if found; null otherwise.</param>
 	/// <returns>true if the path was found; false otherwise.</returns>
 	public bool TryFind(string? path, out JsonNode? result)
 	{
@@ -54,14 +54,7 @@ public class EvaluationContext
 			return false;
 		}
 
-		var parts = path.Split('.');
-		foreach (var node in _contextStack)
-		{
-			if (TryFindInSingleLayer(node, parts, out result)) return true;
-		}
-
-		result = null;
-		return false;
+		return TryFindInSingleLayer(CurrentValue, path.Split('.'), out result);
 	}
 
 	private static bool TryFindInSingleLayer(JsonNode? layer, string[] parts, out JsonNode? result)
@@ -84,7 +77,7 @@ public class EvaluationContext
 						result = null;
 						return false;
 					}
-					if (0 >= array.Count || array.Count <= index)
+					if (index < 0 || array.Count <= index)
 					{
 						result = null;
 						return false;

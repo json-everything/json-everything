@@ -38,12 +38,8 @@ public class IfRule : Rule, IRule
 	/// Applies the rule to the input data.
 	/// </summary>
 	/// <param name="data">The input data.</param>
-	/// <param name="contextData">
-	///     Optional secondary data.  Used by a few operators to pass a secondary
-	///     data context to inner operators.
-	/// </param>
 	/// <returns>The result of the rule.</returns>
-	public override JsonNode? Apply(JsonNode? data, JsonNode? contextData = null)
+	public override JsonNode? Apply(JsonNode? data)
 	{
 		bool condition;
 		switch (Components.Count)
@@ -51,13 +47,13 @@ public class IfRule : Rule, IRule
 			case 0:
 				return null;
 			case 1:
-				return Components[0].Apply(data, contextData);
+				return Components[0].Apply(data);
 			case 2:
-				condition = Components[0].Apply(data, contextData).IsTruthy();
+				condition = Components[0].Apply(data).IsTruthy();
 				var thenResult = Components[1];
 
 				return condition
-					? thenResult.Apply(data, contextData)
+					? thenResult.Apply(data)
 					: null;
 			default:
 				var currentCondition = Components[0];
@@ -66,22 +62,22 @@ public class IfRule : Rule, IRule
 
 				while (currentCondition != null)
 				{
-					condition = currentCondition.Apply(data, contextData).IsTruthy();
+					condition = currentCondition.Apply(data).IsTruthy();
 
 					if (condition)
-						return currentTrueResult.Apply(data, contextData);
+						return currentTrueResult.Apply(data);
 
 					if (elseIndex == Components.Count) return null;
 
 					currentCondition = Components[elseIndex++];
 
 					if (elseIndex >= Components.Count)
-						return currentCondition.Apply(data, contextData);
+						return currentCondition.Apply(data);
 
 					currentTrueResult = Components[elseIndex++];
 				}
 
-				return Components[elseIndex].Apply(data, contextData);
+				return Components[elseIndex].Apply(data);
 		}
 	}
 

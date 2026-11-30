@@ -26,14 +26,10 @@ public class RuleCollection : Rule
 	/// Applies the rule to the input data.
 	/// </summary>
 	/// <param name="data">The input data.</param>
-	/// <param name="contextData">
-	///     Optional secondary data.  Used by a few operators to pass a secondary
-	///     data context to inner operators.
-	/// </param>
 	/// <returns>The result of the rule.</returns>
-	public override JsonNode? Apply(JsonNode? data, JsonNode? contextData = null)
+	public override JsonNode? Apply(JsonNode? data)
 	{
-		return Rules.Select(x => x.Apply(data, contextData)).ToJsonArray();
+		return Rules.Select(x => x.Apply(data)).ToJsonArray();
 	}
 }
 

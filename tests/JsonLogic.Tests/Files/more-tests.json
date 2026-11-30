@@ -165,5 +165,15 @@
 	[ {"missing": [["a", "b"], "c"]}, {}, ["a", "b"] ],
 	[ {"missing": {"merge": [["a"], ["b"]]}}, {"a": 1}, ["b"] ],
 	[ {"filter": [5, true]}, {}, [] ],
+	"# Inside an iterator, the inner rule reads the current item only.",
+	[ {"map": [{"var": "items"}, {"var": "y"}]}, {"items": [{"a": 1}], "y": 5}, [null] ],
+	[ {"filter": [{"var": "items"}, {"var": "y"}]}, {"items": [{"a": 1}], "y": 5}, [] ],
+	[ {"all": [{"var": "items"}, {"var": "y"}]}, {"items": [{"a": 1}], "y": 5}, false ],
+	[ {"some": [{"var": "items"}, {"var": "y"}]}, {"items": [{"a": 1}], "y": 5}, false ],
+	[ {"none": [{"var": "items"}, {"var": "y"}]}, {"items": [{"a": 1}], "y": 5}, true ],
+	[ {"reduce": [{"var": "items"}, {"var": "y"}, 0]}, {"items": [{"a": 1}], "y": 5}, null ],
+	[ {"map": [{"var": "items"}, {"missing": "y"}]}, {"items": [{"a": 1}], "y": 5}, [["y"]] ],
+	[ {"map": [{"var": "items"}, {"missing_some": [1, ["a", "y"]]}]}, {"items": [{"b": 1}], "y": 5}, [["a", "y"]] ],
+	[ {"var": "list.-1"}, {"list": [1, 2]}, null ],
 	"EOF"
 ]

@@ -39,14 +39,10 @@ public class MissingRule : Rule, IRule
 	/// Applies the rule to the input data.
 	/// </summary>
 	/// <param name="data">The input data.</param>
-	/// <param name="contextData">
-	///     Optional secondary data.  Used by a few operators to pass a secondary
-	///     data context to inner operators.
-	/// </param>
 	/// <returns>The result of the rule.</returns>
-	public override JsonNode? Apply(JsonNode? data, JsonNode? contextData = null)
+	public override JsonNode? Apply(JsonNode? data)
 	{
-		var expected = SelectKeys(Components.Select(c => c.Apply(data, contextData)).ToList())
+		var expected = SelectKeys(Components.Select(c => c.Apply(data)).ToList())
 			.OfType<JsonValue>()
 			.Where(v => v.TryGetValue(out string? _));
 
