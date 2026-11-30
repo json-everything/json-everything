@@ -63,8 +63,12 @@ public class MergeRule : Rule, IRule
 			.ToJsonArray();
 	}
 
-	private static IEnumerable<JsonNode?> FlattenOnce(JsonNode? value) =>
-		value is JsonArray array ? array : [value];
+	private static IEnumerable<JsonNode?> FlattenOnce(JsonNode? value)
+	{
+		if (value is JsonArray array) return array;
+
+		return [value];
+	}
 }
 
 internal class MergeRuleJsonConverter : WeaklyTypedJsonConverter<MergeRule>
