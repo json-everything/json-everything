@@ -45,12 +45,11 @@ public class BooleanCastRule : Rule, IRule
 		return Value.Apply(data, contextData).IsTruthy();
 	}
 
-	JsonNode? IRule.Apply(JsonNode? args, EvaluationContext context)
+	JsonNode? IRule.Apply(JsonArray args, EvaluationContext context)
 	{
-		if (args is not JsonArray {Count: 1} array)
-			throw new JsonLogicException("The '!!' rule needs an array with a single parameter");
+		if (args.Count == 0) return false;
 
-		return JsonLogic.Apply(array[0], context).IsTruthy();
+		return JsonLogic.Apply(args[0], context).IsTruthy();
 	}
 }
 
@@ -58,12 +57,9 @@ internal class BooleanCastRuleJsonConverter : WeaklyTypedJsonConverter<BooleanCa
 {
 	public override BooleanCastRule? Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
 	{
-		var parameters = options.ReadArray(ref reader, JsonLogicSerializerContext.Default.Rule);
+		var parameters = options.ReadArguments(ref reader);
 
-		if (parameters is not { Length: 1 })
-			throw new JsonException("The !! rule needs an array with a single parameter.");
-
-		return new BooleanCastRule(parameters[0]);
+		return new BooleanCastRule(parameters.Length == 0 ? LiteralRule.Null : parameters[0]);
 	}
 
 	public override void Write(Utf8JsonWriter writer, BooleanCastRule value, JsonSerializerOptions options)

@@ -72,13 +72,10 @@ public class AddRule : Rule, IRule
 		return result;
 	}
 
-	JsonNode? IRule.Apply(JsonNode? args, EvaluationContext context)
+	JsonNode? IRule.Apply(JsonArray args, EvaluationContext context)
 	{
-		if (args is not JsonArray array)
-			return JsonLogic.Apply(args, context).Numberify();
-
 		decimal result = 0;
-		foreach (var item in array)
+		foreach (var item in args)
 		{
 			var value = JsonLogic.Apply(item, context);
 			var number = value.Numberify();
@@ -95,9 +92,7 @@ internal class AddRuleJsonConverter : WeaklyTypedJsonConverter<AddRule>
 {
 	public override AddRule? Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
 	{
-		var parameters = reader.TokenType == JsonTokenType.StartArray
-			? options.ReadArray(ref reader, JsonLogicSerializerContext.Default.Rule)
-			: new[] { options.Read(ref reader, JsonLogicSerializerContext.Default.Rule)! };
+		var parameters = options.ReadArguments(ref reader);
 
 		if (parameters == null || parameters.Length == 0)
 			throw new JsonException("The + rule needs an array of parameters.");

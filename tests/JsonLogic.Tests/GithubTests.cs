@@ -266,7 +266,7 @@ public class GithubTests
 
 		TestConsole.WriteLine(result.AsJsonString());
 
-		JsonAssert.IsFalse(result);
+		JsonAssert.IsTrue(result);
 	}
 
 	[Test]

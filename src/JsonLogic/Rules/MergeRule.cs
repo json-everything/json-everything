@@ -44,9 +44,9 @@ public class MergeRule : Rule, IRule
 	/// <returns>The result of the rule.</returns>
 	public override JsonNode? Apply(JsonNode? data, JsonNode? contextData = null)
 	{
-		var items = Items.Select(i => i.Apply(data, contextData)).SelectMany(e => e.Flatten());
-
-		return items.ToJsonArray();
+		return Items.Select(i => i.Apply(data, contextData))
+			.SelectMany(FlattenOnce)
+			.ToJsonArray();
 	}
 
 	/// <summary>
@@ -56,23 +56,22 @@ public class MergeRule : Rule, IRule
 	/// <param name="context"></param>
 	/// <returns></returns>
 	/// <exception cref="NotImplementedException"></exception>
-	JsonNode? IRule.Apply(JsonNode? args, EvaluationContext context)
+	JsonNode? IRule.Apply(JsonArray args, EvaluationContext context)
 	{
-		if (args is not JsonArray array) return JsonLogic.Apply(new JsonArray(args?.DeepClone()), context);
-
-		return array.Select(x => JsonLogic.Apply(x, context))
-			.SelectMany(x => x.Flatten())
+		return args.Select(x => JsonLogic.Apply(x, context))
+			.SelectMany(FlattenOnce)
 			.ToJsonArray();
 	}
+
+	private static IEnumerable<JsonNode?> FlattenOnce(JsonNode? value) =>
+		value is JsonArray array ? array : [value];
 }
 
 internal class MergeRuleJsonConverter : WeaklyTypedJsonConverter<MergeRule>
 {
 	public override MergeRule? Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
 	{
-		var parameters = reader.TokenType == JsonTokenType.StartArray
-			? options.ReadArray(ref reader, JsonLogicSerializerContext.Default.Rule)
-			: new[] { options.Read(ref reader, JsonLogicSerializerContext.Default.Rule)! };
+		var parameters = options.ReadArguments(ref reader);
 
 		if (parameters == null) return new MergeRule();
 

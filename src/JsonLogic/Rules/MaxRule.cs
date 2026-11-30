@@ -67,23 +67,17 @@ public class MaxRule : Rule, IRule
 		return items.Max(i => i.Value!.Value);
 	}
 
-	JsonNode? IRule.Apply(JsonNode? args, EvaluationContext context)
+	JsonNode? IRule.Apply(JsonArray args, EvaluationContext context)
 	{
-		if (args is not JsonArray array)
-			return JsonLogic.Apply(args, context).Numberify();
+		if (args.Count == 0) return null;
 
-		if (array.Count == 0) return null;
-
-		var result = array[0].Numberify();
-		if (result is null) return null;
-
-		foreach (var item in array.Skip(1))
+		decimal? result = null;
+		foreach (var item in args)
 		{
-			var value = JsonLogic.Apply(item, context);
-			var number = value.Numberify();
+			var number = JsonLogic.Apply(item, context).Numberify();
 			if (number is null) return null;
 
-			result = Math.Max(result.Value, number.Value);
+			result = result is null ? number : Math.Max(result.Value, number.Value);
 		}
 
 		return result;
@@ -94,7 +88,7 @@ internal class MaxRuleJsonConverter : WeaklyTypedJsonConverter<MaxRule>
 {
 	public override MaxRule? Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
 	{
-		var parameters = options.ReadArray(ref reader, JsonLogicSerializerContext.Default.Rule);
+		var parameters = options.ReadArguments(ref reader);
 
 		if (parameters == null || parameters.Length == 0)
 			throw new JsonException("The max rule needs an array of parameters.");

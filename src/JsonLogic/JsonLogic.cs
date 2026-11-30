@@ -37,8 +37,9 @@ public static class JsonLogic
 			case JsonObject { Count: 1 } obj:
 				var (key, value) = obj.Single();
 				var handler = RuleRegistry.GetHandler(key);
+				if (handler is null) return rule;
 
-				return handler is null ? rule : handler.Apply(value, context);
+				return handler.Apply(value as JsonArray ?? [value?.DeepClone()], context);
 			case JsonArray array:
 				return array.Select(x => Apply(x, context)).ToJsonArray();
 		}

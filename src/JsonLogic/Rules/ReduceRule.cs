@@ -76,14 +76,14 @@ public class ReduceRule : Rule, IRule
 		return accumulator;
 	}
 
-	JsonNode? IRule.Apply(JsonNode? args, EvaluationContext context)
+	JsonNode? IRule.Apply(JsonArray args, EvaluationContext context)
 	{
-		if (args is not JsonArray{Count:3} array)
+		if (args is not { Count: 3 })
 			throw new JsonException("The 'reduce' rule needs an array with 3 parameters.");
 
-		var input = JsonLogic.Apply(array[0], context);
-		var rule = array[1];
-		var accumulator = JsonLogic.Apply(array[2], context);
+		var input = JsonLogic.Apply(args[0], context);
+		var rule = args[1];
+		var accumulator = JsonLogic.Apply(args[2], context);
 
 		if (input is not JsonArray arr) return accumulator;
 
@@ -110,7 +110,7 @@ internal class ReduceRuleJsonConverter : WeaklyTypedJsonConverter<ReduceRule>
 {
 	public override ReduceRule? Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
 	{
-		var parameters = options.ReadArray(ref reader, JsonLogicSerializerContext.Default.Rule);
+		var parameters = options.ReadArguments(ref reader);
 
 		if (parameters is not { Length: 3 })
 			throw new JsonException("The reduce rule needs an array with 3 parameters.");

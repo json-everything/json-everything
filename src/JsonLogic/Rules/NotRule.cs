@@ -47,12 +47,11 @@ public class NotRule : Rule, IRule
 		return !value.IsTruthy();
 	}
 
-	JsonNode? IRule.Apply(JsonNode? args, EvaluationContext context)
+	JsonNode? IRule.Apply(JsonArray args, EvaluationContext context)
 	{
-		if (args is not JsonArray {Count: 1} array)
-			return !JsonLogic.Apply(args, context).IsTruthy();
+		if (args.Count == 0) return true;
 
-		return !JsonLogic.Apply(array[0], context).IsTruthy();
+		return !JsonLogic.Apply(args[0], context).IsTruthy();
 	}
 }
 
@@ -60,14 +59,9 @@ internal class NotRuleJsonConverter : WeaklyTypedJsonConverter<NotRule>
 {
 	public override NotRule? Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
 	{
-		var parameters = reader.TokenType == JsonTokenType.StartArray
-			? options.ReadArray(ref reader, JsonLogicSerializerContext.Default.Rule)
-			: new[] { options.Read(ref reader, JsonLogicSerializerContext.Default.Rule)! };
+		var parameters = options.ReadArguments(ref reader);
 
-		if (parameters is not { Length: 1 })
-			throw new JsonException("The ! rule needs an array with a single parameter.");
-
-		return new NotRule(parameters[0]);
+		return new NotRule(parameters.Length == 0 ? LiteralRule.Null : parameters[0]);
 	}
 
 	public override void Write(Utf8JsonWriter writer, NotRule value, JsonSerializerOptions options)

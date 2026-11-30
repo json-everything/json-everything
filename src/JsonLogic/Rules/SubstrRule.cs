@@ -91,15 +91,15 @@ public class SubstrRule : Rule, IRule
 		return input.Substring(numberStart, integerCount);
 	}
 
-	JsonNode? IRule.Apply(JsonNode? args, EvaluationContext context)
+	JsonNode? IRule.Apply(JsonArray args, EvaluationContext context)
 	{
-		if (args is not JsonArray{Count: 2 or 3} array)
+		if (args is not { Count: 2 or 3 })
 			throw new JsonException("The 'substr' rule needs an array with either 2 or 3 parameters");
 
-		var input = array[0] is null
+		var input = args[0] is null
 			? "null"
-			: JsonLogic.Apply(array[0], context).Stringify() ?? string.Empty;
-		var start = JsonLogic.Apply(array[1], context).Numberify() ?? 0;
+			: JsonLogic.Apply(args[0], context).Stringify() ?? string.Empty;
+		var start = JsonLogic.Apply(args[1], context).Numberify() ?? 0;
 
 		var numberStart = (int)start;
 
@@ -108,9 +108,9 @@ public class SubstrRule : Rule, IRule
 			numberStart = Math.Max(input.Length + numberStart, 0);
 		if (numberStart >= input.Length) return string.Empty;
 
-		if (array.Count == 2) return input[numberStart..];
+		if (args.Count == 2) return input[numberStart..];
 
-		var count = JsonLogic.Apply(array[2], context).Numberify() ?? 0;
+		var count = JsonLogic.Apply(args[2], context).Numberify() ?? 0;
 
 		var integerCount = (int)count;
 		var availableLength = input.Length - numberStart;
@@ -126,7 +126,7 @@ internal class SubstrRuleJsonConverter : WeaklyTypedJsonConverter<SubstrRule>
 {
 	public override SubstrRule? Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
 	{
-		var parameters = options.ReadArray(ref reader, JsonLogicSerializerContext.Default.Rule);
+		var parameters = options.ReadArguments(ref reader);
 
 		if (parameters is not ({ Length: 2 } or { Length: 3 }))
 			throw new JsonException("The substr rule needs an array with either 2 or 3 parameters.");

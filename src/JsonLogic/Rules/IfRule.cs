@@ -85,26 +85,23 @@ public class IfRule : Rule, IRule
 		}
 	}
 
-	JsonNode? IRule.Apply(JsonNode? args, EvaluationContext context)
+	JsonNode? IRule.Apply(JsonArray args, EvaluationContext context)
 	{
-		if (args is not JsonArray array)
-			throw new JsonLogicException("The 'if' rule requires an array");
-
 		bool condition;
-		switch (array.Count)
+		switch (args.Count)
 		{
 			case 0:
 				return null;
 			case 1:
-				return JsonLogic.Apply(array[0], context);
+				return JsonLogic.Apply(args[0], context);
 			case 2:
-				condition = JsonLogic.Apply(array[0], context).IsTruthy();
+				condition = JsonLogic.Apply(args[0], context).IsTruthy();
 				return condition
-					? JsonLogic.Apply(array[1], context)
+					? JsonLogic.Apply(args[1], context)
 					: null;
 			default:
-				var currentCondition = array[0];
-				var currentTrueResult = array[1];
+				var currentCondition = args[0];
+				var currentTrueResult = args[1];
 				var elseIndex = 2;
 
 				while (currentCondition != null)
@@ -114,16 +111,16 @@ public class IfRule : Rule, IRule
 					if (condition)
 						return JsonLogic.Apply(currentTrueResult, context);
 
-					if (elseIndex == array.Count) return null;
+					if (elseIndex == args.Count) return null;
 
-					currentCondition = array[elseIndex++];
+					currentCondition = args[elseIndex++];
 
-					if (elseIndex >= array.Count)
+					if (elseIndex >= args.Count)
 						return JsonLogic.Apply(currentCondition, context);
 
-					currentTrueResult = array[elseIndex++];
+					currentTrueResult = args[elseIndex++];
 				}
-				return JsonLogic.Apply(array[elseIndex], context);
+				return JsonLogic.Apply(args[elseIndex], context);
 		}
 	}
 }
@@ -132,7 +129,7 @@ internal class IfRuleJsonConverter : WeaklyTypedJsonConverter<IfRule>
 {
 	public override IfRule? Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
 	{
-		var parameters = options.ReadArray(ref reader, JsonLogicSerializerContext.Default.Rule);
+		var parameters = options.ReadArguments(ref reader);
 
 		if (parameters == null) return new IfRule();
 

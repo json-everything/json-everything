@@ -67,15 +67,12 @@ public class AndRule : Rule, IRule
 		return first;
 	}
 
-	JsonNode? IRule.Apply(JsonNode? args, EvaluationContext context)
+	JsonNode? IRule.Apply(JsonArray args, EvaluationContext context)
 	{
-		if (args is not JsonArray array)
-			throw new JsonLogicException("The 'and' rule requires an array of arguments");
-
-		if (array.Count == 0) return false;
+		if (args.Count == 0) return false;
 
 		JsonNode? result = null;
-		foreach (var item in array)
+		foreach (var item in args)
 		{
 			result = JsonLogic.Apply(item, context);
 			if (!result.IsTruthy()) break;
@@ -89,7 +86,7 @@ internal class AndRuleJsonConverter : WeaklyTypedJsonConverter<AndRule>
 {
 	public override AndRule? Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
 	{
-		var parameters = options.ReadArray(ref reader, JsonLogicSerializerContext.Default.Rule);
+		var parameters = options.ReadArguments(ref reader);
 
 		if (parameters == null || parameters.Length == 0)
 			throw new JsonException("The and rule needs an array of parameters.");

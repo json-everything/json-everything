@@ -68,13 +68,13 @@ public class InRule : Rule, IRule
 		return false;
 	}
 
-	JsonNode? IRule.Apply(JsonNode? args, EvaluationContext context)
+	JsonNode? IRule.Apply(JsonArray args, EvaluationContext context)
 	{
-		if (args is not JsonArray{Count:2} array)
+		if (args is not { Count: 2 })
 			throw new JsonLogicException("The 'in' rule requires an array with 2 parameters");
 
-		var test = JsonLogic.Apply(array[0], context);
-		var source = JsonLogic.Apply(array[1], context);
+		var test = JsonLogic.Apply(args[0], context);
+		var source = JsonLogic.Apply(args[1], context);
 
 		if (source is JsonValue value && value.TryGetValue(out string? stringSource))
 		{
@@ -97,7 +97,7 @@ internal class InRuleJsonConverter : WeaklyTypedJsonConverter<InRule>
 {
 	public override InRule? Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
 	{
-		var parameters = options.ReadArray(ref reader, JsonLogicSerializerContext.Default.Rule);
+		var parameters = options.ReadArguments(ref reader);
 
 		if (parameters is not { Length: 2 })
 			throw new JsonException("The in rule needs an array with 2 parameters.");

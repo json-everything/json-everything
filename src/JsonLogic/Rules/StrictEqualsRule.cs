@@ -51,13 +51,13 @@ public class StrictEqualsRule : Rule, IRule
 		return A.Apply(data, contextData).IsEquivalentTo(B.Apply(data, contextData));
 	}
 
-	JsonNode? IRule.Apply(JsonNode? args, EvaluationContext context)
+	JsonNode? IRule.Apply(JsonArray args, EvaluationContext context)
 	{
-		if (args is not JsonArray { Count: 2 } array)
+		if (args is not { Count: 2 })
 			throw new JsonLogicException("The '===' rule needs an array with 2 parameters");
 
-		var a = JsonLogic.Apply(array[0], context);
-		var b = JsonLogic.Apply(array[1], context);
+		var a = JsonLogic.Apply(args[0], context);
+		var b = JsonLogic.Apply(args[1], context);
 
 		return a.IsEquivalentTo(b);
 	}
@@ -67,7 +67,7 @@ internal class StrictEqualsRuleJsonConverter : WeaklyTypedJsonConverter<StrictEq
 {
 	public override StrictEqualsRule? Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
 	{
-		var parameters = options.ReadArray(ref reader, JsonLogicSerializerContext.Default.Rule);
+		var parameters = options.ReadArguments(ref reader);
 
 		if (parameters is not { Length: 2 })
 			throw new JsonException("The === rule needs an array with 2 parameters.");

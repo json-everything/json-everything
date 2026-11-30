@@ -4,6 +4,29 @@ title: JsonLogic
 icon: fas fa-tag
 order: "09.11"
 ---
+# [7.0.0](https://github.com/json-everything/json-everything/pull/) {#release-logic-7.0.0}
+
+Rule arguments are now read as in the JavaScript implementation.  `{"!": 0}` and `{"!": [0]}` are the same rule.  An argument that is itself a literal array must be nested: `{"in": ["a", ["a", "b"]]}`.
+
+[#820](https://github.com/json-everything/json-everything/issues/820) - `!` and `!!` use their first argument and ignore the rest.  `{"!": [{"var": "a"}, false]}` now returns `true` for `{}`.  Thanks to [@bradser](https://github.com/bradser) for reporting.
+
+[#1078](https://github.com/json-everything/json-everything/issues/1078), [#1090](https://github.com/json-everything/json-everything/issues/1090) - `max` and `min` now evaluate their first argument.  A `var` or a rule in the first position previously returned `null`.  Thanks to [@bardrop](https://github.com/bardrop) and [@josk1969-cpu](https://github.com/josk1969-cpu) for reporting.
+
+[#1091](https://github.com/json-everything/json-everything/issues/1091) - `log` now returns its first argument.  `{"log": [7]}` previously returned `[7]`.  Thanks to [@josk1969-cpu](https://github.com/josk1969-cpu) for reporting.
+
+Other changes:
+
+- Every operator accepts a single value that is not an array, on both the `Rule` and `JsonLogic.Apply()` paths.  Previously only `+`, `cat`, `log`, `merge`, `missing`, `!` and `var` did.
+- `cat` evaluates a single value that is not an array.  `{"cat": {"var": "a"}}` previously returned the rule itself.
+- `merge` flattens each argument one level.  `{"merge": [[1, [2]], 3]}` now returns `[1, [2], 3]`.  Previously it flattened all levels.
+- `missing` and `missing_some` take their keys from the first argument when that argument is an array, and from all arguments otherwise.  Previously every argument was flattened all levels.
+- `filter` returns `[]` when its input is not an array.  `JsonLogic.Apply()` previously returned `false`.
+- `<` and `<=` with three arguments compare all three when the third evaluates to `null`.  `JsonLogic.Apply()` previously compared only the first two.
+
+## Breaking changes
+
+`IRule.Apply()` now takes its arguments as a `JsonArray` instead of a `JsonNode?`.  `{"!": true}` passes `[true]`.
+
 # [6.2.0](https://github.com/json-everything/json-everything/pull/1077) {#release-logic-6.2.0}
 
 Add .Net 11.0 support.

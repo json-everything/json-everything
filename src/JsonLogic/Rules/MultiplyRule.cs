@@ -72,13 +72,13 @@ public class MultiplyRule : Rule, IRule
 		return result;
 	}
 
-	JsonNode? IRule.Apply(JsonNode? args, EvaluationContext context)
+	JsonNode? IRule.Apply(JsonArray args, EvaluationContext context)
 	{
-		if (args is not JsonArray { Count: > 0 } array)
+		if (args is not { Count: > 0 })
 			throw new JsonLogicException("The '*' rule needs an array of parameters");
 
 		decimal? result = 1;
-		foreach (var item in array)
+		foreach (var item in args)
 		{
 			var value = JsonLogic.Apply(item, context).Numberify();
 			if (value is null) return null;
@@ -94,7 +94,7 @@ internal class MultiplyRuleJsonConverter : WeaklyTypedJsonConverter<MultiplyRule
 {
 	public override MultiplyRule? Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
 	{
-		var parameters = options.ReadArray(ref reader, JsonLogicSerializerContext.Default.Rule);
+		var parameters = options.ReadArguments(ref reader);
 
 		if (parameters == null || parameters.Length == 0)
 			throw new JsonException("The * rule needs an array of parameters.");

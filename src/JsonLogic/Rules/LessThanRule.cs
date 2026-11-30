@@ -115,18 +115,18 @@ public class LessThanRule : Rule, IRule
 		       string.Compare(stringB, stringC, StringComparison.Ordinal) < 0;
 	}
 
-	JsonNode? IRule.Apply(JsonNode? args, EvaluationContext context)
+	JsonNode? IRule.Apply(JsonArray args, EvaluationContext context)
 	{
-		if (args is not JsonArray { Count: 2 or 3 } array)
+		if (args is not { Count: 2 or 3 })
 			throw new JsonException("The '<' rule needs an array with either 2 or 3 parameters");
 
-		var a = JsonLogic.Apply(array[0], context) as JsonValue;
-		var b = JsonLogic.Apply(array[1], context) as JsonValue;
-		var c = array.Count == 3 ? JsonLogic.Apply(array[2], context) as JsonValue : null;
+		var a = JsonLogic.Apply(args[0], context) as JsonValue;
+		var b = JsonLogic.Apply(args[1], context) as JsonValue;
+		var c = args.Count == 3 ? JsonLogic.Apply(args[2], context) as JsonValue : null;
 
 		string? stringA, stringB;
 
-		if (c == null)
+		if (args.Count == 2)
 		{
 			if (a != null && a.TryGetValue(out stringA) &&
 			    b != null && b.TryGetValue(out stringB))
@@ -169,7 +169,7 @@ internal class LessThanRuleJsonConverter : WeaklyTypedJsonConverter<LessThanRule
 {
 	public override LessThanRule? Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
 	{
-		var parameters = options.ReadArray(ref reader, JsonLogicSerializerContext.Default.Rule);
+		var parameters = options.ReadArguments(ref reader);
 
 		if (parameters is not ({ Length: 2 } or { Length: 3 }))
 			throw new JsonException("The < rule needs an array with either 2 or 3 parameters.");

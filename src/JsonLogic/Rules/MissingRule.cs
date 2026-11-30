@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Runtime.InteropServices.ComTypes;
 using System.Text.Json;
@@ -45,7 +46,7 @@ public class MissingRule : Rule, IRule
 	/// <returns>The result of the rule.</returns>
 	public override JsonNode? Apply(JsonNode? data, JsonNode? contextData = null)
 	{
-		var expected = Components.SelectMany(c => c.Apply(data, contextData).Flatten())
+		var expected = SelectKeys(Components.Select(c => c.Apply(data, contextData)).ToList())
 			.OfType<JsonValue>()
 			.Where(v => v.TryGetValue(out string? _));
 
@@ -70,12 +71,9 @@ public class MissingRule : Rule, IRule
 			.ToJsonArray();
 	}
 
-	JsonNode? IRule.Apply(JsonNode? args, EvaluationContext context)
+	JsonNode? IRule.Apply(JsonArray args, EvaluationContext context)
 	{
-		if (args is not JsonArray array)
-			array = new JsonArray(args?.DeepClone());
-
-		var expected = array.SelectMany(c => JsonLogic.Apply(c, context).Flatten())
+		var expected = SelectKeys(args.Select(c => JsonLogic.Apply(c, context)).ToList())
 			.OfType<JsonValue>()
 			.Where(v => v.TryGetValue(out string? _));
 
@@ -93,15 +91,20 @@ public class MissingRule : Rule, IRule
 			.Select(k => (JsonNode?)k.Path)
 			.ToJsonArray();
 	}
+
+	/// <summary>
+	/// Selects the keys to check from the evaluated arguments.  When the first argument is an array,
+	/// its items are the keys and the other arguments are ignored.  Otherwise every argument is a key.
+	/// </summary>
+	internal static IEnumerable<JsonNode?> SelectKeys(IList<JsonNode?> args) =>
+		args is [JsonArray keys, ..] ? keys : args;
 }
 
 internal class MissingRuleJsonConverter : WeaklyTypedJsonConverter<MissingRule>
 {
 	public override MissingRule? Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
 	{
-		var parameters = reader.TokenType == JsonTokenType.StartArray
-			? options.ReadArray(ref reader, JsonLogicSerializerContext.Default.Rule)
-			: new[] { options.Read(ref reader, JsonLogicSerializerContext.Default.Rule)! };
+		var parameters = options.ReadArguments(ref reader);
 
 		if (parameters == null) return new MissingRule();
 
