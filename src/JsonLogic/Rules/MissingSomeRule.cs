@@ -57,7 +57,7 @@ public class MissingSomeRule : Rule, IRule
 		if (components is not JsonArray arr)
 			arr = new JsonArray(components?.DeepClone());
 
-		var expected = arr.SelectMany(e => e.Flatten()).ToList();
+		var expected = MissingRule.SelectKeys(arr).ToList();
 
 		if (data is not JsonObject)
 			return expected.ToJsonArray();
@@ -92,17 +92,17 @@ public class MissingSomeRule : Rule, IRule
 		return new JsonArray();
 	}
 
-	JsonNode? IRule.Apply(JsonNode? args, EvaluationContext context)
+	JsonNode? IRule.Apply(JsonArray args, EvaluationContext context)
 	{
-		if (args is not JsonArray { Count: 2 } array)
+		if (args is not { Count: 2 })
 			throw new JsonLogicException("The 'missing_some' rule needs an array with 2 parameters");
 
-		var requiredCount = JsonLogic.Apply(array[0], context).Numberify() ?? 1;
-		var components = JsonLogic.Apply(array[1], context);
+		var requiredCount = JsonLogic.Apply(args[0], context).Numberify() ?? 1;
+		var components = JsonLogic.Apply(args[1], context);
 		if (components is not JsonArray arr)
 			arr = new JsonArray(components?.DeepClone());
 
-		var expected = arr.SelectMany(e => e.Flatten()).ToList();
+		var expected = MissingRule.SelectKeys(arr).ToList();
 
 		if (context.CurrentValue is not JsonObject)
 			return expected.ToJsonArray();
@@ -132,7 +132,7 @@ internal class MissingSomeRuleJsonConverter : WeaklyTypedJsonConverter<MissingSo
 {
 	public override MissingSomeRule? Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
 	{
-		var parameters = options.ReadArray(ref reader, JsonLogicSerializerContext.Default.Rule);
+		var parameters = options.ReadArguments(ref reader);
 
 		if (parameters is not { Length: 2 })
 			throw new JsonException("The missing_some rule needs an array with 2 parameters.");

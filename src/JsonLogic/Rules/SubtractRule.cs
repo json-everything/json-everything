@@ -81,17 +81,17 @@ public class SubtractRule : Rule, IRule
 		return result;
 	}
 
-	JsonNode? IRule.Apply(JsonNode? args, EvaluationContext context)
+	JsonNode? IRule.Apply(JsonArray args, EvaluationContext context)
 	{
-		if (args is not JsonArray {Count: > 0} array)
+		if (args is not { Count: > 0 })
 			throw new JsonLogicException("The '-' rule needs an array of parameters");
 
-		var value = JsonLogic.Apply(array[0], context).Numberify();
+		var value = JsonLogic.Apply(args[0], context).Numberify();
 		if (value is null) return null;
-		if (array.Count == 1) return -value;
+		if (args.Count == 1) return -value;
 
 		var result = value;
-		foreach (var item in array.Skip(1))
+		foreach (var item in args.Skip(1))
 		{
 			value = JsonLogic.Apply(item, context).Numberify();
 			if (value is null) return null;
@@ -107,7 +107,7 @@ internal class SubtractRuleJsonConverter : WeaklyTypedJsonConverter<SubtractRule
 {
 	public override SubtractRule? Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
 	{
-		var parameters = options.ReadArray(ref reader, JsonLogicSerializerContext.Default.Rule);
+		var parameters = options.ReadArguments(ref reader);
 
 		if (parameters == null || parameters.Length == 0)
 			throw new JsonException("The - rule needs an array of parameters.");

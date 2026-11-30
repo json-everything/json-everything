@@ -53,9 +53,9 @@ public class LogRule : Rule, IRule
 		return log;
 	}
 
-	JsonNode? IRule.Apply(JsonNode? args, EvaluationContext context)
+	JsonNode? IRule.Apply(JsonArray args, EvaluationContext context)
 	{
-		var log = JsonLogic.Apply(args, context);
+		var log = args.Count == 0 ? null : JsonLogic.Apply(args[0], context);
 
 		Logger.WriteLine(log);
 
@@ -67,9 +67,7 @@ internal class LogRuleJsonConverter : WeaklyTypedJsonConverter<LogRule>
 {
 	public override LogRule? Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
 	{
-		var parameters = reader.TokenType == JsonTokenType.StartArray
-			? options.ReadArray(ref reader, JsonLogicSerializerContext.Default.Rule)
-			: [options.Read(ref reader, JsonLogicSerializerContext.Default.Rule)!];
+		var parameters = options.ReadArguments(ref reader);
 
 		return new LogRule(parameters!.Length == 0
 			? new LiteralRule("")

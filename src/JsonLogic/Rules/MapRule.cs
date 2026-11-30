@@ -58,13 +58,13 @@ public class MapRule : Rule, IRule
 		return arr.Select(i => Rule.Apply(data, i)).ToJsonArray();
 	}
 
-	JsonNode? IRule.Apply(JsonNode? args, EvaluationContext context)
+	JsonNode? IRule.Apply(JsonArray args, EvaluationContext context)
 	{
-		if (args is not JsonArray { Count: 2 } array)
+		if (args is not { Count: 2 })
 			throw new JsonLogicException("The 'map' rule requires an array with two arguments");
 
-		var input = JsonLogic.Apply(array[0], context);
-		var rule = array[1];
+		var input = JsonLogic.Apply(args[0], context);
+		var rule = args[1];
 
 		if (input is not JsonArray items) return new JsonArray();
 
@@ -86,7 +86,7 @@ internal class MapRuleJsonConverter : WeaklyTypedJsonConverter<MapRule>
 {
 	public override MapRule? Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
 	{
-		var parameters = options.ReadArray(ref reader, JsonLogicSerializerContext.Default.Rule);
+		var parameters = options.ReadArguments(ref reader);
 
 		if (parameters is not { Length: 2 })
 			throw new JsonException("The map rule needs an array with 2 parameters.");

@@ -58,17 +58,10 @@ public class VariableRule : Rule, IRule
 		return DefaultValue?.Apply(data, contextData) ?? null;
 	}
 
-	JsonNode? IRule.Apply(JsonNode? args, EvaluationContext context)
+	JsonNode? IRule.Apply(JsonArray args, EvaluationContext context)
 	{
-		var pathValue = args;
-		JsonNode? defaultValue = null;
-		if (args is JsonArray array)
-		{
-			if (array.Count > 0)
-				pathValue = array[0];
-			if (array.Count > 1)
-				defaultValue = array[1];
-		}
+		var pathValue = args.Count > 0 ? args[0] : null;
+		var defaultValue = args.Count > 1 ? args[1] : null;
 
 		var path = JsonLogic.Apply(pathValue, context).Stringify();
 		if (path == string.Empty) return context.CurrentValue;
@@ -83,9 +76,7 @@ internal class VariableRuleJsonConverter : WeaklyTypedJsonConverter<VariableRule
 {
 	public override VariableRule? Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
 	{
-		var parameters = reader.TokenType == JsonTokenType.StartArray
-			? options.ReadArray(ref reader, JsonLogicSerializerContext.Default.Rule)
-			: new[] { options.Read(ref reader, JsonLogicSerializerContext.Default.Rule)! };
+		var parameters = options.ReadArguments(ref reader);
 
 		if (parameters is not ({ Length: 0 } or { Length: 1 } or { Length: 2 }))
 			throw new JsonException("The var rule needs an array with 0, 1, or 2 parameters.");

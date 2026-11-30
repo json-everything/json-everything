@@ -10,8 +10,8 @@ public interface IRule
 	/// <summary>
 	/// Applies the rule.
 	/// </summary>
-	/// <param name="args">The arguments.</param>
+	/// <param name="args">The rule's arguments.</param>
 	/// <param name="context">The context.</param>
 	/// <returns>The result.</returns>
-	JsonNode? Apply(JsonNode? args, EvaluationContext context);
+	JsonNode? Apply(JsonArray args, EvaluationContext context);
 }

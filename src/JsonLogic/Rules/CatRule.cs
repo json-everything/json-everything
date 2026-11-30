@@ -71,12 +71,10 @@ public class CatRule : Rule, IRule
 		return result;
 	}
 
-	JsonNode? IRule.Apply(JsonNode? args, EvaluationContext context)
+	JsonNode? IRule.Apply(JsonArray args, EvaluationContext context)
 	{
-		if (args is not JsonArray array) return args;
-
 		var result = new StringBuilder();
-		foreach (var item in array)
+		foreach (var item in args)
 		{
 			var value = JsonLogic.Apply(item, context);
 			var str = value.Stringify() ?? throw new JsonLogicException($"Cannot concatenate {value.JsonType()}.");
@@ -91,9 +89,7 @@ internal class CatRuleJsonConverter : WeaklyTypedJsonConverter<CatRule>
 {
 	public override CatRule? Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
 	{
-		var parameters = reader.TokenType == JsonTokenType.StartArray
-			? options.ReadArray(ref reader, JsonLogicSerializerContext.Default.Rule)
-			: new[] { options.Read(ref reader, JsonLogicSerializerContext.Default.Rule)! };
+		var parameters = options.ReadArguments(ref reader);
 
 		if (parameters == null || parameters.Length == 0)
 			throw new JsonException("The cat rule needs an array of parameters.");
