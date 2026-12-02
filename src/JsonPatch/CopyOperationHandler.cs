@@ -41,15 +41,20 @@ internal class CopyOperationHandler : IPatchOperationHandler
 
 		if (target is JsonArray arrTarget)
 		{
-			var index = lastPathSegment.Length != 0 && lastPathSegment[0] == '-'
-				? arrTarget.Count
-				: int.TryParse(lastPathSegment, out var i)
-					? i
-					: throw new ArgumentException("Expected integer");
-			if (0 < index || index < arrTarget.Count)
+			int index;
+			if (lastPathSegment is ['-'])
+				index = arrTarget.Count;
+			else if (!int.TryParse(lastPathSegment, out index))
+			{
+				context.Message = $"Target path `{operation.Path}` could not be reached.";
+				return;
+			}
+			if (0 <= index && index < arrTarget.Count)
 				arrTarget.Insert(index, data?.DeepClone());
 			else if (index == arrTarget.Count)
 				arrTarget.Add(data?.DeepClone());
+			else
+				context.Message = "Path indicates an index greater than the bounds of the array";
 			return;
 		}
 
