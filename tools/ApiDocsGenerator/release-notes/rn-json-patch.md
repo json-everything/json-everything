@@ -4,6 +4,10 @@ title: JsonPatch.Net
 icon: fas fa-tag
 order: "09.09"
 ---
+# [5.1.1](https://github.com/json-everything/json-everything/pull/1077) {#release-patch-5.1.1}
+
+[#862](https://github.com/json-everything/json-everything/issues/862) - Fixes an issue with `copy` where using a target array location beyond the end of the array throws instead of returning failure. Thanks to  [@iefken](https://github.com/iefken) for reporting. 
+
 # [5.1.0](https://github.com/json-everything/json-everything/pull/1077) {#release-patch-5.1.0}
 
 Add .Net 11.0 support.
