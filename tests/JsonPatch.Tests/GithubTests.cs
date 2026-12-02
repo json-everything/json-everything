@@ -361,4 +361,14 @@ public class GithubTests
 
 		Assert.That(actual.Error, Is.EqualTo(expected));
 	}
+
+	[Test]
+	public void Issue1093_CopyToIndexBeyondEndReturnsFailure()
+	{
+		var doc = JsonNode.Parse("{\"a\":1,\"arr\":[10,20]}");
+		var patch = JsonSerializer.Deserialize<JsonPatch>("[{\"op\":\"copy\",\"from\":\"/a\",\"path\":\"/arr/99\"}]", TestSerializerContext.Default.JsonPatch)!;
+		var result = patch.Apply(doc);
+
+		Assert.False(result.IsSuccess);
+	}
 }
