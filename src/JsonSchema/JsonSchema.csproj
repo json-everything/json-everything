@@ -42,32 +42,29 @@
     <PackageId>JsonSchema.Net</PackageId>
     <Description>JSON Schema built on the System.Text.Json namespace</Description>
     <PackageTags>json-schema validation schema json</PackageTags>
+    <!-- Pack puts the dll and xml from the build output in lib/, and the pdb in the .snupkg. -->
+    <IncludeBuildOutput>true</IncludeBuildOutput>
+    <TargetsForTfmSpecificBuildOutput>$(TargetsForTfmSpecificBuildOutput);RemoveSatelliteAssembliesFromPackage</TargetsForTfmSpecificBuildOutput>
   </PropertyGroup>
+
+  <!-- The satellite resource assemblies ship in the language packs, so the base package leaves them out. -->
+  <Target Name="RemoveSatelliteAssembliesFromPackage">
+    <ItemGroup>
+      <SatelliteDllsProjectOutputGroupOutput Remove="@(SatelliteDllsProjectOutputGroupOutput)" />
+    </ItemGroup>
+  </Target>
 
   <ItemGroup Condition="'$(ResourceLanguage)' == 'base'">
     <None Include="README.md" Pack="true" PackagePath="\" />
     <None Include="..\..\Resources\json-logo-256.png" Pack="true" PackagePath="\" />
     <None Include="..\..\OSMFEULA.txt" Pack="true" PackagePath="\" />
-    <None Include="bin\$(Configuration)\netstandard2.0\JsonSchema.Net.dll" Pack="true" PackagePath="lib\netstandard2.0" />
-    <None Include="bin\$(Configuration)\netstandard2.0\JsonSchema.Net.xml" Pack="true" PackagePath="lib\netstandard2.0" />
-    <None Include="bin\$(Configuration)\netstandard2.0\JsonSchema.Net.pdb" Pack="true" PackagePath="lib\netstandard2.0" />
-    <None Include="bin\$(Configuration)\net8.0\JsonSchema.Net.dll" Pack="true" PackagePath="lib\net8.0" />
-    <None Include="bin\$(Configuration)\net8.0\JsonSchema.Net.xml" Pack="true" PackagePath="lib\net8.0" />
-    <None Include="bin\$(Configuration)\net8.0\JsonSchema.Net.pdb" Pack="true" PackagePath="lib\net8.0" />
-    <None Include="bin\$(Configuration)\net9.0\JsonSchema.Net.dll" Pack="true" PackagePath="lib\net9.0" />
-    <None Include="bin\$(Configuration)\net9.0\JsonSchema.Net.xml" Pack="true" PackagePath="lib\net9.0" />
-    <None Include="bin\$(Configuration)\net9.0\JsonSchema.Net.pdb" Pack="true" PackagePath="lib\net9.0" />
-    <None Include="bin\$(Configuration)\net10.0\JsonSchema.Net.dll" Pack="true" PackagePath="lib\net10.0" />
-    <None Include="bin\$(Configuration)\net10.0\JsonSchema.Net.xml" Pack="true" PackagePath="lib\net10.0" />
-    <None Include="bin\$(Configuration)\net10.0\JsonSchema.Net.pdb" Pack="true" PackagePath="lib\net10.0" />
-    <None Include="bin\$(Configuration)\net11.0\JsonSchema.Net.dll" Pack="true" PackagePath="lib\net11.0" />
-    <None Include="bin\$(Configuration)\net11.0\JsonSchema.Net.xml" Pack="true" PackagePath="lib\net11.0" />
-    <None Include="bin\$(Configuration)\net11.0\JsonSchema.Net.pdb" Pack="true" PackagePath="lib\net11.0" />
   </ItemGroup>
 
   <PropertyGroup Condition="'$(ResourceLanguage)' != '' And '$(ResourceLanguage)' != 'base'">
     <PackageId>JsonSchema.Net.$(ResourceLanguage)</PackageId>
     <PackageTags>json-schema validation schema json error language-pack</PackageTags>
+    <!-- A language pack holds only resource assemblies, which have no symbols. -->
+    <IncludeSymbols>false</IncludeSymbols>
   </PropertyGroup>
 
   <ItemGroup Condition="'$(ResourceLanguage)' != '' And '$(ResourceLanguage)' != 'base'">
