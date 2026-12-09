@@ -16,9 +16,12 @@ public class IndexSelector : ISelector, IEquatable<IndexSelector>
 	/// </summary>
 	public int Index { get; }
 
-	internal IndexSelector(int index)
+	internal bool HasExtraWhitespace { get; }
+
+	internal IndexSelector(int index, bool hasExtraWhitespace)
 	{
 		Index = index;
+		HasExtraWhitespace = hasExtraWhitespace;
 	}
 
 	/// <summary>Returns a string that represents the current object.</summary>
@@ -76,13 +79,18 @@ internal class IndexSelectorParser : ISelectorParser
 {
 	public bool TryParse(ReadOnlySpan<char> source, ref int index, [NotNullWhen(true)] out ISelector? selector, PathParsingOptions options)
 	{
+		var start = index;
 		if (!source.TryGetInt(ref index, out var value))
 		{
 			selector = null;
 			return false;
 		}
 
-		selector = new IndexSelector(value);
+		var hasExtraWhitespace = !options.TolerateExtraWhitespace &&
+		                         (start > 0 && source[start - 1].IsPathWhitespace() ||
+		                          index < source.Length && source[index].IsPathWhitespace());
+
+		selector = new IndexSelector(value, hasExtraWhitespace);
 		return true;
 	}
 }

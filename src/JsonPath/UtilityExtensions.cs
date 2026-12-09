@@ -77,6 +77,23 @@ internal static class UtilityExtensions
 		return true;
 	}
 
+	public static int CompareByScalarValue(string left, string right)
+	{
+		var length = Math.Min(left.Length, right.Length);
+		for (var i = 0; i < length; i++)
+		{
+			int l = left[i];
+			int r = right[i];
+			if (l == r) continue;
+
+			if (l >= 0xD800) l += l >= 0xE000 ? -0x800 : 0x2000;
+			if (r >= 0xD800) r += r >= 0xE000 ? -0x800 : 0x2000;
+			return l - r;
+		}
+
+		return left.Length - right.Length;
+	}
+
 	public static string HandleDotNetSupportIssues(this string regex)
 	{
 		var sb = new StringBuilder();
@@ -90,6 +107,12 @@ internal static class UtilityExtensions
 				// so we need to translate that to something it does understand.
 				// Ref: https://github.com/ietf-wg-jsonpath/iregexp/issues/22#issuecomment-1510543510
 				sb.Append(@"(?:(?![\r\n])\P{Cs}|\p{Cs}\p{Cs})");
+			}
+			else if (!escaped && !inBrackets && c is '^' or '$')
+			{
+				// I-Regexp has no anchors, so `^` and `$` outside a character class match themselves.
+				sb.Append('\\');
+				sb.Append(c);
 			}
 			else
 			{

@@ -26,6 +26,6 @@ public class MatchFunction : LogicalFunctionDefinition
 		if (!pattern.TryGetValue<string>(out var regex)) return false;
 
 		var dotnetTranslation = regex.HandleDotNetSupportIssues();
-		return Regex.IsMatch(text, $"^{dotnetTranslation}$", RegexOptions.ECMAScript);
+		return Regex.IsMatch(text, $@"\A(?:{dotnetTranslation})\z", RegexOptions.ECMAScript);
 	}
 }

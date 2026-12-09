@@ -1,5 +1,4 @@
-﻿using System;
-using System.Text.Json.Nodes;
+﻿using System.Text.Json.Nodes;
 using Json.More;
 
 namespace Json.Path.Expressions;
@@ -23,7 +22,7 @@ internal class GreaterThanOperator : IBinaryComparativeOperator
 
 		if (lValue.TryGetValue(out string? leftString) &&
 		    rValue.TryGetValue(out string? rightString))
-			return string.Compare(leftString, rightString, StringComparison.Ordinal) > 0;
+			return UtilityExtensions.CompareByScalarValue(leftString, rightString) > 0;
 
 		return lValue.GetNumber() > rValue.GetNumber();
 	}

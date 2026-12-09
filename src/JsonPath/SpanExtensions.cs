@@ -1,13 +1,16 @@
 ﻿using System;
+using System.Text.Json;
 using System.Text.Json.Nodes;
 
 namespace Json.Path;
 
 internal static class SpanExtensions
 {
+	public static bool IsPathWhitespace(this char ch) => ch is ' ' or '\t' or '\n' or '\r';
+
 	public static bool ConsumeWhitespace(this ReadOnlySpan<char> span, ref int i)
 	{
-		while (i < span.Length && char.IsWhiteSpace(span[i]))
+		while (i < span.Length && span[i].IsPathWhitespace())
 		{
 			i++;
 		}
@@ -17,7 +20,6 @@ internal static class SpanExtensions
 	public static bool EnsureValidNameCharacter(this ReadOnlySpan<char> span, int i)
 	{
 		return span[i] >= 0x20;
-		//throw new PathParseException(i, "Characters in the range U+0000..U+001F are disallowed");
 	}
 
 	private const long _minInteger = -(2L << 52); // -(2^53)
@@ -154,7 +156,7 @@ internal static class SpanExtensions
 					end++;
 					break;
 				default:
-					node = default;
+					node = null;
 					return false;
 			}
 
@@ -162,12 +164,15 @@ internal static class SpanExtensions
 			if (block[0] == '\'' && block[^1] == '\'')
 				block = $"\"{block[1..^1].ToString().Replace("\"", "\\\"").Replace("\\'", "'")}\"".AsSpan();
 			node = JsonNode.Parse(block.ToString());
+			// JsonNode defers string decoding, so reading the string here rejects unpaired surrogate escapes.
+			if (node is JsonValue value && value.GetValueKind() == JsonValueKind.String)
+				_ = value.GetValue<string>();
 			i = end;
 			return true;
 		}
 		catch
 		{
-			node = default;
+			node = null;
 			return false;
 		}
 	}

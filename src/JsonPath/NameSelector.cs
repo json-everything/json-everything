@@ -18,9 +18,12 @@ public class NameSelector : ISelector, IHaveShorthand, IEquatable<NameSelector>
 	/// </summary>
 	public string Name { get; }
 
-	internal NameSelector(string name)
+	internal bool HasExtraWhitespace { get; }
+
+	internal NameSelector(string name, bool hasExtraWhitespace)
 	{
 		Name = name;
+		HasExtraWhitespace = hasExtraWhitespace;
 	}
 
 	string IHaveShorthand.ToShorthandString()
@@ -158,8 +161,12 @@ internal class NameSelectorParser : ISelectorParser
 			return false;
 		}
 
+		var hasExtraWhitespace = !options.TolerateExtraWhitespace &&
+		                         (index > 0 && source[index - 1].IsPathWhitespace() ||
+		                          i < source.Length && source[i].IsPathWhitespace());
+
 		index = i;
-		selector = new NameSelector(sb.ToString());
+		selector = new NameSelector(sb.ToString(), hasExtraWhitespace);
 		return true;
 	}
 

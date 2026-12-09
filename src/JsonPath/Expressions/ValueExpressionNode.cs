@@ -91,7 +91,7 @@ internal class ValueOperandParser
 
 	public static bool TryParse(ReadOnlySpan<char> source, ref int index, int nestLevel, [NotNullWhen(true)] out ValueExpressionNode? expression, PathParsingOptions options)
 	{
-		if (source[index] == '(')
+		if (options.AllowMathOperations && source[index] == '(')
 		{
 			int i = index + 1;
 			if (ValueExpressionParser.TryParse(source, ref i, nestLevel + 1, out var local, options))
