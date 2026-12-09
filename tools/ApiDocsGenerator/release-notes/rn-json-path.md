@@ -5,6 +5,13 @@ icon: fas fa-tag
 order: "09.08"
 ---
 
+# [3.2.1](https://github.com/json-everything/json-everything/pull/1088) {#release-path-3.2.1}
+
+Updated official test suite, which revealed some minor bugs around
+
+- I-Regexp (RFC 9485) support: `^` and `$` should be considered literal characters, not operators
+- JSON and string literals would fail to parse when containing surrogate pairs, also affecting comparisons
+
 # [3.2.0](https://github.com/json-everything/json-everything/pull/1088) {#release-path-3.2.0}
 
 - [#1082](https://github.com/json-everything/json-everything/issues/1082) - Adds equality comparisons to `JsonPath` components.
