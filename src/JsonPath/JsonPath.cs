@@ -16,6 +16,8 @@ namespace Json.Path;
 [TypeConverter(typeof(JsonPathTypeConverter))]
 public class JsonPath : IEquatable<JsonPath>
 {
+	private static readonly char[] _whitespace = [' ', '\t', '\n', '\r'];
+
 	/// <summary>
 	/// Gets a JSON Path with only a global root and no selectors, namely `$`.
 	/// </summary>
@@ -37,13 +39,15 @@ public class JsonPath : IEquatable<JsonPath>
 	/// - is not a recursive descent (`..`)
 	/// - contains a single selector
 	/// - that selector is either an index selector or a name selector
+	/// - that selector has no whitespace around it inside the brackets, unless
+	///   <see cref="PathParsingOptions.TolerateExtraWhitespace"/> was set when the path was parsed
 	///
 	/// For example, `$['foo'][1]` is a singular path.  Shorthand syntax (e.g. `$.foo[1]`)
-	/// is also allowed.
+	/// is also allowed.  `$[ 'foo' ]` is not a singular path.
 	/// </remarks>
 	public bool IsSingular => Segments.All(x => !x.IsRecursive &&
 	                                            x.Selectors.Length == 1 &&
-	                                            x.Selectors[0] is IndexSelector or NameSelector);
+	                                            x.Selectors[0] is IndexSelector { HasExtraWhitespace: false } or NameSelector { HasExtraWhitespace: false });
 
 	/// <summary>
 	/// Gets the segments of the path.
@@ -68,7 +72,7 @@ public class JsonPath : IEquatable<JsonPath>
 		options ??= new PathParsingOptions();
 
 		if (options.TolerateExtraWhitespace)
-			source = source.Trim();
+			source = source.Trim(_whitespace);
 
 		int index = 0;
 		return PathParser.Parse(source.AsSpan(), ref index, options, !options.AllowRelativePathStart);
@@ -90,13 +94,13 @@ public class JsonPath : IEquatable<JsonPath>
 		}
 
 		options ??= new PathParsingOptions();
-		if (!options.TolerateExtraWhitespace && (char.IsWhiteSpace(source[0]) || char.IsWhiteSpace(source[^1])))
+		if (!options.TolerateExtraWhitespace && (source[0].IsPathWhitespace() || source[^1].IsPathWhitespace()))
 		{
 			path = null;
 			return false;
 		}
 
-		source = source.Trim();
+		source = source.Trim(_whitespace);
 
 		int index = 0;
 		if (!PathParser.TryParse(source.AsSpan(), ref index, out path, options, !options.AllowRelativePathStart)) return false;
@@ -147,7 +151,7 @@ public class JsonPath : IEquatable<JsonPath>
 	/// segment.</remarks>
 	/// <param name="name">The name of the segment to append to the JSON path. This value cannot be null or empty.</param>
 	/// <returns>A new instance of the JsonPath class that includes the appended segment.</returns>
-	public JsonPath Append(string name) => new(Scope, Segments.Append(new PathSegment(new NameSelector(name).Yield())));
+	public JsonPath Append(string name) => new(Scope, Segments.Append(new PathSegment(new NameSelector(name, false).Yield())));
 
 	/// <summary>
 	/// Appends an array index selector to the current JSON path, enabling access to a specific element within a JSON
@@ -157,7 +161,7 @@ public class JsonPath : IEquatable<JsonPath>
 	/// out-of-range index may result in errors when the path is evaluated against a JSON document.</remarks>
 	/// <param name="index">The zero-based index of the element to select from the array. Must be within the bounds of the target array.</param>
 	/// <returns>A new JsonPath instance that includes the appended index selector.</returns>
-	public JsonPath Append(int index) => new(Scope, Segments.Append(new PathSegment(new IndexSelector(index).Yield())));
+	public JsonPath Append(int index) => new(Scope, Segments.Append(new PathSegment(new IndexSelector(index, false).Yield())));
 
 	/// <summary>
 	/// Appends an existing <see cref="PathSegment"/> to the current JSON path and returns the resulting path.

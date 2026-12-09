@@ -7,13 +7,13 @@ namespace Json.Path;
 internal static class PathParser
 {
 	private static readonly ISelectorParser[] _parsers =
-	{
+	[
 		new FilterSelectorParser(),
 		new SliceSelectorParser(),
 		new IndexSelectorParser(),
 		new NameSelectorParser(),
 		new WildcardSelectorParser()
-	};
+	];
 
 	public static JsonPath Parse(ReadOnlySpan<char> source, ref int index, PathParsingOptions options, bool requireGlobal = false)
 	{
@@ -261,14 +261,14 @@ internal static class PathParser
 	{
 		if (!source.TryParseName(ref index, out var name, options)) return;
 
-		selectors.Add(new NameSelector(name));
+		selectors.Add(new NameSelector(name, false));
 	}
 
 	private static bool TryParseName(this ReadOnlySpan<char> source, ref int index, List<ISelector> selectors, PathParsingOptions options)
 	{
 		if (!source.TryParseName(ref index, out var name, options)) return false;
 
-		selectors.Add(new NameSelector(name));
+		selectors.Add(new NameSelector(name, false));
 		return true;
 	}
 

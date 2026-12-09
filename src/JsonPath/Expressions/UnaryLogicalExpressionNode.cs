@@ -74,6 +74,13 @@ internal class UnaryLogicalExpressionParser : ILogicalExpressionParser
 			return false;
 		}
 
+		// RFC 9535 does not allow a logical-not to apply directly to another logical-not.
+		if (!source.ConsumeWhitespace(ref i) || source[i] == '!')
+		{
+			expression = null;
+			return false;
+		}
+
 		// parse comparison
 		if (!LogicalExpressionParser.TryParse(source, ref i, nestLevel, out var right, options))
 		{
