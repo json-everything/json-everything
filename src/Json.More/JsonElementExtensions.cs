@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Linq;
+using System.Runtime.InteropServices;
+using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
@@ -27,22 +29,18 @@ public static class JsonElementExtensions
 		switch (a.ValueKind)
 		{
 			case JsonValueKind.Object:
-				var aProperties = a.EnumerateObject().ToList();
-				var bProperties = b.EnumerateObject().ToList();
-				if (aProperties.Count != bProperties.Count) return false;
-				var grouped = aProperties.Concat(bProperties)
-					.GroupBy(p => p.Name)
-					.Select(g => g.ToList())
-					.ToList();
-				return grouped.All(g => g.Count == 2 && g[0].Value.IsEquivalentTo(g[1].Value));
+				return ObjectsAreEquivalent(a, b);
 			case JsonValueKind.Array:
-				var aElements = a.EnumerateArray().ToList();
-				var bElements = b.EnumerateArray().ToList();
-				if (aElements.Count != bElements.Count) return false;
-				var zipped = aElements.Zip(bElements, (ae, be) => (ae, be));
-				return zipped.All(p => p.ae.IsEquivalentTo(p.be));
+				if (a.GetArrayLength() != b.GetArrayLength()) return false;
+				var bItems = b.EnumerateArray();
+				foreach (var aItem in a.EnumerateArray())
+				{
+					bItems.MoveNext();
+					if (!aItem.IsEquivalentTo(bItems.Current)) return false;
+				}
+				return true;
 			case JsonValueKind.String:
-				return a.GetString() == b.GetString();
+				return StringsAreEqual(a, b);
 			case JsonValueKind.Number:
 				return a.GetDecimal() == b.GetDecimal();
 			case JsonValueKind.Undefined:
@@ -70,62 +68,69 @@ public static class JsonElementExtensions
 	/// - https://github.com/json-everything/json-everything/issues/76
 	/// - https://github.com/dotnet/runtime/issues/33388
 	/// </remarks>
-	public static int GetEquivalenceHashCode(this JsonElement element, int maxHashDepth = -1)
+	public static int GetEquivalenceHashCode(this JsonElement element, int maxHashDepth = -1) => 
+		ComputeHashCode(element, 0, maxHashDepth);
+
+	private static int ComputeHashCode(JsonElement element, int depth, int maxHashDepth)
 	{
-		static void Add(ref int current, object? newValue)
+		var hash = Combine(0, (int)element.ValueKind);
+
+		switch (element.ValueKind)
 		{
-			unchecked
-			{
-				current = current * 397 ^ (newValue?.GetHashCode() ?? 0);
-			}
-		}
+			case JsonValueKind.Null:
+			case JsonValueKind.True:
+			case JsonValueKind.False:
+			case JsonValueKind.Undefined:
+				break;
 
-		void ComputeHashCode(JsonElement obj, ref int current, int depth)
-		{
-			Add(ref current, obj.ValueKind);
+			case JsonValueKind.Number:
+				// Equivalence compares numbers as decimals, so equal decimals must give equal hashes.
+				hash = Combine(hash, element.TryGetDecimal(out var number)
+					? number.GetHashCode()
+					: element.GetRawText().GetHashCode());
+				break;
 
-			switch (obj.ValueKind)
-			{
-				case JsonValueKind.Null:
-				case JsonValueKind.True:
-				case JsonValueKind.False:
-				case JsonValueKind.Undefined:
-					break;
+			case JsonValueKind.String:
+				hash = Combine(hash, GetStringHashCode(element));
+				break;
 
-				case JsonValueKind.Number:
-					Add(ref current, obj.GetRawText());
-					break;
+			case JsonValueKind.Array:
+				if (depth != maxHashDepth)
+					foreach (var item in element.EnumerateArray())
+						hash = Combine(hash, ComputeHashCode(item, depth + 1, maxHashDepth));
+				else
+					hash = Combine(hash, element.GetArrayLength());
+				break;
 
-				case JsonValueKind.String:
-					Add(ref current, obj.GetString());
-					break;
-
-				case JsonValueKind.Array:
+			case JsonValueKind.Object:
+				// Adding the property hashes makes the result independent of property order, as equivalence is.
+				var properties = 0;
+				foreach (var property in element.EnumerateObject())
+				{
+					var propertyHash = GetPropertyNameHashCode(property);
 					if (depth != maxHashDepth)
-						foreach (var item in obj.EnumerateArray())
-							ComputeHashCode(item, ref current, depth + 1);
-					else
-						Add(ref current, obj.GetArrayLength());
-					break;
-
-				case JsonValueKind.Object:
-					foreach (var property in obj.EnumerateObject().OrderBy(p => p.Name, StringComparer.Ordinal))
+						propertyHash = Combine(propertyHash, ComputeHashCode(property.Value, depth + 1, maxHashDepth));
+					unchecked
 					{
-						Add(ref current, property.Name);
-						if (depth != maxHashDepth)
-							ComputeHashCode(property.Value, ref current, depth + 1);
+						properties += propertyHash;
 					}
-					break;
+				}
+				hash = Combine(hash, properties);
+				break;
 
-				default:
-					throw new JsonException($"Unknown JsonValueKind {obj.ValueKind}");
-			}
+			default:
+				throw new JsonException($"Unknown JsonValueKind {element.ValueKind}");
 		}
 
-		var hash = 0;
-		ComputeHashCode(element, ref hash, 0);
 		return hash;
+	}
 
+	private static int Combine(int current, int value)
+	{
+		unchecked
+		{
+			return current * 397 ^ value;
+		}
 	}
 
 	/// <summary>
@@ -284,6 +289,109 @@ public static class JsonElementExtensions
 		enumerator.MoveNext();
 		return enumerator.Current.Deserialize<T>(options);
 	}
+
+	private static bool ObjectsAreEquivalent(JsonElement a, JsonElement b)
+	{
+		var count = 0;
+		foreach (var _ in a.EnumerateObject()) count++;
+		foreach (var _ in b.EnumerateObject()) count--;
+		if (count != 0) return false;
+
+		foreach (var aProperty in a.EnumerateObject())
+		{
+#if NET10_0_OR_GREATER || NETSTANDARD2_0
+			// The raw name is the decoded name unless it contains an escape sequence.
+			var rawName = JsonMarshal.GetRawUtf8PropertyName(aProperty);
+			var name = rawName.IndexOf((byte)'\\') == -1 ? null : aProperty.Name;
+#else
+			var name = aProperty.Name;
+#endif
+			var found = false;
+			foreach (var bProperty in b.EnumerateObject())
+			{
+#if NET10_0_OR_GREATER || NETSTANDARD2_0
+				var matches = name is null ? bProperty.NameEquals(rawName) : bProperty.NameEquals(name);
+#else
+				var matches = bProperty.NameEquals(name);
+#endif
+				if (!matches) continue;
+				if (!aProperty.Value.IsEquivalentTo(bProperty.Value)) return false;
+
+				found = true;
+				break;
+			}
+
+			if (!found) return false;
+		}
+
+		return true;
+	}
+
+	private static bool StringsAreEqual(JsonElement a, JsonElement b)
+	{
+#if NET9_0_OR_GREATER || NETSTANDARD2_0
+		// The raw value is the decoded value, in quotes, unless it contains an escape sequence.
+		var aRaw = JsonMarshal.GetRawUtf8Value(a);
+		var bRaw = JsonMarshal.GetRawUtf8Value(b);
+		if (aRaw.IndexOf((byte)'\\') == -1 && bRaw.IndexOf((byte)'\\') == -1)
+			return aRaw.SequenceEqual(bRaw);
+#endif
+		return a.ValueEquals(b.GetString());
+	}
+
+	private static int GetStringHashCode(JsonElement element)
+	{
+#if NET9_0_OR_GREATER || NETSTANDARD2_0
+		var raw = JsonMarshal.GetRawUtf8Value(element);
+		raw = raw[1..^1];
+		return raw.IndexOf((byte)'\\') == -1
+			? HashUtf8(raw)
+			: HashUtf8(Encoding.UTF8.GetBytes(element.GetString()!));
+#else
+		return HashUtf16(element.GetString().AsSpan());
+#endif
+	}
+
+	private static int GetPropertyNameHashCode(JsonProperty property)
+	{
+#if NET10_0_OR_GREATER || NETSTANDARD2_0
+		var raw = JsonMarshal.GetRawUtf8PropertyName(property);
+		return raw.IndexOf((byte)'\\') == -1
+			? HashUtf8(raw)
+			: HashUtf8(Encoding.UTF8.GetBytes(property.Name));
+#else
+		return HashUtf16(property.Name.AsSpan());
+#endif
+	}
+
+	// FNV-1a
+	private static int HashUtf8(ReadOnlySpan<byte> bytes)
+	{
+		unchecked
+		{
+			var hash = (int)2166136261;
+			foreach (var b in bytes)
+			{
+				hash = (hash ^ b) * 16777619;
+			}
+			return hash;
+		}
+	}
+
+	// FNV-1a
+	private static int HashUtf16(ReadOnlySpan<char> chars)
+	{
+		unchecked
+		{
+			var hash = (int)2166136261;
+			foreach (var c in chars)
+			{
+				hash = (hash ^ c) * 16777619;
+			}
+			return hash;
+		}
+	}
+
 }
 
 [JsonSerializable(typeof(JsonElement))]

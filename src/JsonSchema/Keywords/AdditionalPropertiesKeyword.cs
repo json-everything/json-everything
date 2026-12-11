@@ -112,19 +112,20 @@ public class AdditionalPropertiesKeyword : IKeywordHandler
 		var evaluationPath = context.Options.OutputFormat == OutputFormat.Flag ? JsonPointer.Empty : context.EvaluationPath.Combine(Name);
 		foreach (var instance in context.Instance.EnumerateObject())
 		{
-			if (knownProperties.Properties.Contains(instance.Name)) continue;
-			if (evaluatedByPatternsSet.Contains(instance.Name)) continue;
+			var propertyName = instance.Name;
+			if (knownProperties.Properties.Contains(propertyName)) continue;
+			if (evaluatedByPatternsSet.Contains(propertyName)) continue;
 
 			var itemContext = context with
 			{
-				InstanceLocation = context.InstanceLocation.Combine(instance.Name),
+				InstanceLocation = context.InstanceLocation.Combine(propertyName),
 				Instance = instance.Value,
 				EvaluationPath = evaluationPath
 			};
 
 			var local = subschema.Evaluate(itemContext);
 			subschemaEvaluations.Add(local);
-			if (!local.IsValid) failedProperties.Add(instance.Name);
+			if (!local.IsValid) failedProperties.Add(propertyName);
 
 			if (context.CanOptimize && !local.IsValid)
 				return new KeywordEvaluation

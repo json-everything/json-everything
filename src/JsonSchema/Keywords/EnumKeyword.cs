@@ -1,5 +1,4 @@
-﻿using System.Linq;
-using System.Text.Json;
+﻿using System.Text.Json;
 using Json.More;
 
 namespace Json.Schema.Keywords;
@@ -59,7 +58,16 @@ public class EnumKeyword : IKeywordHandler
 	/// <returns>A KeywordEvaluation object containing the results of the evaluation.</returns>
 	public KeywordEvaluation Evaluate(KeywordData keyword, EvaluationContext context)
 	{
-		if (!keyword.RawValue.EnumerateArray().Any(x => x.IsEquivalentTo(context.Instance)))
+		var found = false;
+		foreach (var value in keyword.RawValue.EnumerateArray())
+		{
+			if (!value.IsEquivalentTo(context.Instance)) continue;
+
+			found = true;
+			break;
+		}
+
+		if (!found)
 		{
 			return new KeywordEvaluation
 			{
