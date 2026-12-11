@@ -70,8 +70,7 @@ public class MinLengthKeyword : IKeywordHandler
 	{
 		if (context.Instance.ValueKind is not JsonValueKind.String) return KeywordEvaluation.Ignore;
 
-		var str = context.Instance.GetString();
-		var length = new StringInfo(str!).LengthInTextElements; 
+		var length = context.Instance.GetTextElementCount();
 		var min = (long)keyword.Value!;
 
 		if (min <= length)

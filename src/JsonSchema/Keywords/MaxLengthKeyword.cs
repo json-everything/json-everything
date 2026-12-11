@@ -70,10 +70,15 @@ public class MaxLengthKeyword : IKeywordHandler
 	{
 		if (context.Instance.ValueKind is not JsonValueKind.String) return KeywordEvaluation.Ignore;
 
-		var str = context.Instance.GetString();
-		var length = new StringInfo(str!).LengthInTextElements;
 		var max = (long)keyword.Value!;
+		if (context.Instance.GetTextElementCountUpperBound() <= max)
+			return new KeywordEvaluation
+			{
+				Keyword = Name,
+				IsValid = true
+			};
 
+		var length = context.Instance.GetTextElementCount();
 		if (length <= max)
 			return new KeywordEvaluation
 			{

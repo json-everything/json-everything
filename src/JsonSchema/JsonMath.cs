@@ -1,4 +1,6 @@
 ﻿using System;
+using System.Runtime.InteropServices;
+using System.Text;
 using System.Text.Json;
 
 namespace Json.Schema;
@@ -8,11 +10,14 @@ namespace Json.Schema;
 /// <see cref="System.Text.Json.JsonElement"/> instances.
 /// </summary>
 /// <remarks>The methods in this class are designed to work directly with the textual representation of JSON
-/// numbers, enabling precise comparison and divisibility checks without converting to .NET numeric types. This is
+/// numbers, enabling precise comparison and divisibility checks without converting to .NET numeric types. Numbers that
+/// are integers within the range of <see cref="long"/> are compared as <see cref="long"/> values, which is exact. This is
 /// useful for scenarios where exact JSON number semantics are required, such as schema validation or custom JSON
 /// processing. All methods are thread-safe and do not modify the input <see cref="JsonElement"/> instances.</remarks>
 public static class JsonMath
 {
+	private const int _rawNumberBufferLength = 64;
+
 	/// <summary>
 	/// Compares two JSON number values represented by <see cref="JsonElement"/> instances and determines their relative
 	/// order.
@@ -27,8 +32,13 @@ public static class JsonMath
 	/// <paramref name="b"/>.</returns>
 	public static int NumberCompare(JsonElement a, JsonElement b)
 	{
-		var aSpan = a.GetRawText().AsSpan();
-		var bSpan = b.GetRawText().AsSpan();
+		if (a.TryGetInt64(out var aLong) && b.TryGetInt64(out var bLong))
+			return aLong.CompareTo(bLong);
+
+		Span<byte> aBuffer = stackalloc byte[_rawNumberBufferLength];
+		Span<byte> bBuffer = stackalloc byte[_rawNumberBufferLength];
+		var aSpan = GetRawNumber(a, aBuffer);
+		var bSpan = GetRawNumber(b, bBuffer);
 
 	var (aNeg, aDigitStart, aDigitLen, aExp) = NormalizeNumber(aSpan);
 	var (bNeg, bDigitStart, bDigitLen, bExp) = NormalizeNumber(bSpan);
@@ -82,8 +92,8 @@ public static class JsonMath
 			if (aIndex >= aEnd || bIndex >= bEnd)
 				break;
 
-			char aChar = aSpan[aIndex];
-			char bChar = bSpan[bIndex];
+			byte aChar = aSpan[aIndex];
+			byte bChar = bSpan[bIndex];
 
 			if (aChar != bChar)
 				return aChar > bChar ? signMultiplier : -signMultiplier;
@@ -100,7 +110,7 @@ public static class JsonMath
 		return 0;
 	}
 
-	private static (bool isNegative, int digitStart, int digitLength, int exponent) NormalizeNumber(ReadOnlySpan<char> span)
+	private static (bool isNegative, int digitStart, int digitLength, int exponent) NormalizeNumber(ReadOnlySpan<byte> span)
 	{
 		bool isNegative = false;
 		int index = 0;
@@ -239,7 +249,10 @@ public static class JsonMath
 	/// <returns><see langword="true"/> if the value has no fractional part; otherwise <see langword="false"/>.</returns>
 	public static bool IsInteger(JsonElement value)
 	{
-		var span = value.GetRawText().AsSpan();
+		if (value.TryGetInt64(out _)) return true;
+
+		Span<byte> buffer = stackalloc byte[_rawNumberBufferLength];
+		var span = GetRawNumber(value, buffer);
 
 		var index = 0;
 		if (index < span.Length && span[index] == '-')
@@ -318,8 +331,19 @@ public static class JsonMath
 	/// <returns>true if the dividend is evenly divisible by the divisor; otherwise, false.</returns>
 	public static bool Divides(JsonElement dividend, JsonElement divisor)
 	{
-		var dividendSpan = dividend.GetRawText().AsSpan();
-		var divisorSpan = divisor.GetRawText().AsSpan();
+		if (dividend.TryGetInt64(out var dividendLong) && divisor.TryGetInt64(out var divisorLong))
+		{
+			if (divisorLong == 0) return false;
+			// long.MinValue % -1 overflows, and every integer is a multiple of -1.
+			if (divisorLong == -1) return true;
+
+			return dividendLong % divisorLong == 0;
+		}
+
+		Span<byte> dividendBuffer = stackalloc byte[_rawNumberBufferLength];
+		Span<byte> divisorBuffer = stackalloc byte[_rawNumberBufferLength];
+		var dividendSpan = GetRawNumber(dividend, dividendBuffer);
+		var divisorSpan = GetRawNumber(divisor, divisorBuffer);
 
 		var (_, dividendStart, dividendLen, dividendExp) = NormalizeNumber(dividendSpan);
 		var (_, divisorStart, divisorLen, divisorExp) = NormalizeNumber(divisorSpan);
@@ -358,6 +382,26 @@ public static class JsonMath
 		}
 
 		return ModuloDigits(dividendDigits.Slice(0, dividendLen), divisorDigits.Slice(0, divisorLen)) == 0;
+	}
+
+	/// <summary>
+	/// Gets the raw UTF-8 text of a JSON number.
+	/// </summary>
+	/// <remarks>
+	/// Where <c>JsonMarshal</c> is available, the result is a view over the document and <paramref name="buffer"/> is
+	/// not used. Otherwise the text is copied into <paramref name="buffer"/>, or into a new array when it does not fit.
+	/// </remarks>
+	private static ReadOnlySpan<byte> GetRawNumber(JsonElement value, Span<byte> buffer)
+	{
+#if NET9_0_OR_GREATER || NETSTANDARD2_0
+		return JsonMarshal.GetRawUtf8Value(value);
+#else
+		var text = value.GetRawText();
+		if (text.Length > buffer.Length)
+			buffer = new byte[text.Length];
+		var length = Encoding.ASCII.GetBytes(text, buffer);
+		return buffer[..length];
+#endif
 	}
 
 	private static int ModuloDigits(Span<byte> dividend, Span<byte> divisor)
@@ -410,7 +454,7 @@ public static class JsonMath
 		return 1;
 	}
 
-	private static void ExtractDigits(ReadOnlySpan<char> span, int start, int length, Span<byte> output)
+	private static void ExtractDigits(ReadOnlySpan<byte> span, int start, int length, Span<byte> output)
 	{
 		int outputIndex = 0;
 		int digitsExtracted = 0;

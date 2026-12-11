@@ -37,23 +37,24 @@ public class PatternPropertiesKeyword : IKeywordHandler
 	/// Validates the specified JSON element as a keyword value and optionally returns a value to be shared across the other methods.
 	/// </summary>
 	/// <param name="value">The JSON element to validate and convert. Represents the value to be checked for keyword compliance.</param>
-	/// <returns>An object that is shared with the other methods.  This object is saved to <see cref="KeywordData.Value"/>.</returns>
+	/// <returns>The regular expressions as a <see cref="Regex"/> array, in the order <see cref="BuildSubschemas"/> builds their
+	/// subschemas.  This object is saved to <see cref="KeywordData.Value"/>.</returns>
 	public virtual object? ValidateKeywordValue(JsonElement value)
 	{
 		if (value.ValueKind != JsonValueKind.Object)
 			throw new JsonSchemaException($"'{Name}' value must be an object, found {value.ValueKind}");
 
-		var regexes = new Dictionary<string, Regex>();
+		var regexes = new List<Regex>();
 
 		foreach (var x in value.EnumerateObject())
 		{
 			if (x.Value.ValueKind is not (JsonValueKind.Object or JsonValueKind.True or JsonValueKind.False))
 				throw new JsonSchemaException("Values must be valid schemas");
 
-			regexes.Add(x.Name, RegexOrPattern.CreateRegex(x.Name, true));
+			regexes.Add(RegexOrPattern.CreateRegex(x.Name, true));
 		}
 
-		return regexes;
+		return regexes.ToArray();
 	}
 
 	/// <summary>
@@ -87,36 +88,38 @@ public class PatternPropertiesKeyword : IKeywordHandler
 	{
 		if (context.Instance.ValueKind != JsonValueKind.Object) return KeywordEvaluation.Ignore;
 
-		var regexes = (Dictionary<string, Regex>)keyword.Value!;
+		var regexes = (Regex[])keyword.Value!;
 		var subschemaEvaluations = new List<EvaluationResults>();
 		var propertyNames = new HashSet<string>();
 		var failedProperties = new HashSet<string>();
 
-		var properties = context.Instance.EnumerateObject().ToArray();
+		var properties = context.Instance.EnumerateObject().Select(x => (x.Name, x.Value)).ToArray();
 
-		foreach (var subschema in keyword.Subschemas)
+		for (int i = 0; i < keyword.Subschemas.Length; i++)
 		{
-			var pattern = subschema.RelativePath[subschema.RelativePath.SegmentCount - 1].ToString();
-			var regex = regexes[pattern];
+			var subschema = keyword.Subschemas[i];
+			var regex = regexes[i];
 
-			var evaluationPath = context.Options.OutputFormat == OutputFormat.Flag ? JsonPointer.Empty : context.EvaluationPath.Combine(Name, pattern);
+			var evaluationPath = context.Options.OutputFormat == OutputFormat.Flag
+				? JsonPointer.Empty
+				: context.EvaluationPath.Combine(Name, subschema.RelativePath[subschema.RelativePath.SegmentCount - 1].ToString());
 
-			foreach (var property in properties)
+			foreach (var (propertyName, propertyValue) in properties)
 			{
-				if (!regex.IsMatch(property.Name)) continue;
+				if (!regex.IsMatch(propertyName)) continue;
 
-				propertyNames.Add(property.Name);
+				propertyNames.Add(propertyName);
 
 				var propContext = context with
 				{
-					InstanceLocation = context.InstanceLocation.Combine(property.Name),
-					Instance = property.Value,
+					InstanceLocation = context.InstanceLocation.Combine(propertyName),
+					Instance = propertyValue,
 					EvaluationPath = evaluationPath
 				};
 
 				var local = subschema.Evaluate(propContext);
 				subschemaEvaluations.Add(local);
-				if (!local.IsValid) failedProperties.Add(property.Name);
+				if (!local.IsValid) failedProperties.Add(propertyName);
 
 				if (context.CanOptimize && !local.IsValid)
 					return new KeywordEvaluation
