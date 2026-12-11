@@ -72,7 +72,7 @@ public class ExclusiveMinimumKeyword : IKeywordHandler
 		{
 			Keyword = Name,
 			IsValid = false,
-			Error = ErrorMessages.GetExclusiveMinimum(context.Options.Culture)
+			Error = context.Options.OutputFormat == OutputFormat.Flag ? null : ErrorMessages.GetExclusiveMinimum(context.Options.Culture)
 				.ReplaceToken("received", context.Instance)
 				.ReplaceToken("limit", keyword.RawValue)
 		};

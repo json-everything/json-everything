@@ -45,6 +45,10 @@ public struct EvaluationContext
 	/// <summary>
 	/// Gets or sets a JSON Pointer representing the path through the schemas and across references to the currently evaluated subschema.
 	/// </summary>
+	/// <remarks>
+	/// When <see cref="EvaluationOptions.OutputFormat"/> is <see cref="OutputFormat.Flag"/>, the built-in keywords leave this
+	/// as <see cref="JsonPointer.Empty"/> because the output does not include it.
+	/// </remarks>
 	public JsonPointer EvaluationPath { get; init; }
 
 	/// <summary>

@@ -62,7 +62,7 @@ public class FormatKeyword : IKeywordHandler
 		var format = context.FormatRegistry.Get(formatName);
 
 		var valid = format.Validate(context.Instance, out var error);
-		if (!valid)
+		if (!valid && context.Options.OutputFormat != OutputFormat.Flag)
 			error ??= ErrorMessages.GetFormat(context.Options.Culture).ReplaceToken("format", formatName);
 
 		return new KeywordEvaluation

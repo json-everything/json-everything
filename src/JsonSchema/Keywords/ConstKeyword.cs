@@ -61,7 +61,7 @@ public class ConstKeyword : IKeywordHandler
 			{
 				IsValid = false,
 				Keyword = Name,
-				Error = ErrorMessages.GetConst(context.Options.Culture)
+				Error = context.Options.OutputFormat == OutputFormat.Flag ? null : ErrorMessages.GetConst(context.Options.Culture)
 					.ReplaceToken("value", keyword.RawValue.ToJsonString())
 			};
 		}

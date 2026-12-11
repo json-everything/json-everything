@@ -70,7 +70,7 @@ public class MultipleOfKeyword : IKeywordHandler
 		{
 			Keyword = Name,
 			IsValid = false,
-			Error = ErrorMessages.GetMultipleOf(context.Options.Culture)
+			Error = context.Options.OutputFormat == OutputFormat.Flag ? null : ErrorMessages.GetMultipleOf(context.Options.Culture)
 				.ReplaceToken("received", context.Instance)
 				.ReplaceToken("divisor", keyword.RawValue)
 		};

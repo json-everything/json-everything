@@ -85,7 +85,7 @@ public class MinLengthKeyword : IKeywordHandler
 		{
 			Keyword = Name,
 			IsValid = false,
-			Error = ErrorMessages.GetMinLength(context.Options.Culture)
+			Error = context.Options.OutputFormat == OutputFormat.Flag ? null : ErrorMessages.GetMinLength(context.Options.Culture)
 				.ReplaceToken("received", length)
 				.ReplaceToken("limit", min)
 		};

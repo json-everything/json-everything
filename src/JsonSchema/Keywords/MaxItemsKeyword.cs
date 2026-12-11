@@ -84,7 +84,7 @@ public class MaxItemsKeyword : IKeywordHandler
 		{
 			Keyword = Name,
 			IsValid = false,
-			Error = ErrorMessages.GetMaxItems(context.Options.Culture)
+			Error = context.Options.OutputFormat == OutputFormat.Flag ? null : ErrorMessages.GetMaxItems(context.Options.Culture)
 				.ReplaceToken("received", instance)
 				.ReplaceToken("limit", max)
 		};

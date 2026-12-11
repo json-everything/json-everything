@@ -72,7 +72,7 @@ public class ExclusiveMaximumKeyword : IKeywordHandler
 		{
 			Keyword = Name,
 			IsValid = false,
-			Error = ErrorMessages.GetExclusiveMaximum(context.Options.Culture)
+			Error = context.Options.OutputFormat == OutputFormat.Flag ? null : ErrorMessages.GetExclusiveMaximum(context.Options.Culture)
 				.ReplaceToken("received", context.Instance)
 				.ReplaceToken("limit", keyword.RawValue)
 		};

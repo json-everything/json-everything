@@ -72,7 +72,7 @@ public class MinimumKeyword : IKeywordHandler
 		{
 			Keyword = Name,
 			IsValid = false,
-			Error = ErrorMessages.GetMinimum(context.Options.Culture)
+			Error = context.Options.OutputFormat == OutputFormat.Flag ? null : ErrorMessages.GetMinimum(context.Options.Culture)
 				.ReplaceToken("received", context.Instance)
 				.ReplaceToken("limit", keyword.RawValue)
 		};

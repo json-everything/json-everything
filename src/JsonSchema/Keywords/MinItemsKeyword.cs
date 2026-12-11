@@ -84,7 +84,7 @@ public class MinItemsKeyword : IKeywordHandler
 		{
 			Keyword = Name,
 			IsValid = false,
-			Error = ErrorMessages.GetMinItems(context.Options.Culture)
+			Error = context.Options.OutputFormat == OutputFormat.Flag ? null : ErrorMessages.GetMinItems(context.Options.Culture)
 				.ReplaceToken("received", instance)
 				.ReplaceToken("limit", min)
 		};
