@@ -4,6 +4,10 @@ title: JsonPointer.Net
 icon: fas fa-tag
 order: "09.10"
 ---
+# [7.1.1](https://github.com/json-everything/json-everything/pull/TBD) {#release-pointer-7.1.1}
+
+General performance improvements, focusing on reducing allocations.
+
 # [7.1.0](https://github.com/json-everything/json-everything/pull/1077) {#release-pointer-7.1.0}
 
 Add .Net 11.0 support.

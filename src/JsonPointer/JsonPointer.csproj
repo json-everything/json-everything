@@ -9,8 +9,8 @@
 
     <GeneratePackageOnBuild>true</GeneratePackageOnBuild>
     <PackageId>JsonPointer.Net</PackageId>
-    <Version>7.1.0</Version>
-    <FileVersion>7.1.0</FileVersion>
+    <Version>7.1.1</Version>
+    <FileVersion>7.1.1</FileVersion>
     <AssemblyVersion>7.0.0.0</AssemblyVersion>
     <Description>JSON Pointer built on the System.Text.Json namespace</Description>
     <PackageTags>json-pointer json pointer</PackageTags>
