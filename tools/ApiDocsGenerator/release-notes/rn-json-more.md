@@ -4,6 +4,10 @@ title: Json.More.Net
 icon: fas fa-tag
 order: "09.13"
 ---
+# [3.1.1](https://github.com/json-everything/json-everything/pull/TBD) {#release-more-3.1.1}
+
+Performance improvements.  `.IsEquivalentTo()` and `.GetEquivalenceHashCode()` for `JsonElement` no longer allocate strings.  Hash codes differ from earlier versions.
+
 # [3.1.0](https://github.com/json-everything/json-everything/pull/1077) {#release-more-3.1.0}
 
 Add .Net 11.0 support.
