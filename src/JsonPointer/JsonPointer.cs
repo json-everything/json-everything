@@ -1,7 +1,6 @@
 using System;
 using System.Buffers;
 using System.ComponentModel;
-using System.Linq;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
@@ -422,7 +421,6 @@ public readonly struct JsonPointer : IEquatable<JsonPointer>
 		var current = element;
 		var span = _pointer.Span;
 		int start = 1; // Skip the leading '/'
-		int currentIndex = 0;
 
 		while (start <= span.Length)
 		{
@@ -436,10 +434,14 @@ public readonly struct JsonPointer : IEquatable<JsonPointer>
 
 			if (current.ValueKind == JsonValueKind.Object)
 			{
+				// Only a segment with an escape sequence needs decoding to a new string.
+				var name = segment.IndexOf('~') == -1
+					? segment
+					: new JsonPointerSegment(segment).ToString().AsSpan();
 				bool found = false;
 				foreach (var property in current.EnumerateObject())
 				{
-					if (GetSegment(currentIndex).Equals(property.Name))
+					if (property.NameEquals(name))
 					{
 						current = property.Value;
 						found = true;
@@ -471,7 +473,6 @@ public readonly struct JsonPointer : IEquatable<JsonPointer>
 			else return null;
 
 			start = end + 1;
-			currentIndex++;
 		}
 
 		return current;

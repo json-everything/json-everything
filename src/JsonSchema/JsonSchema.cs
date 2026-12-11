@@ -271,6 +271,10 @@ public class JsonSchema : IBaseDocument
 			BaseUri = context.BaseUri,
 			Source = context.LocalSchema,
 			Keywords = keywordData.OrderBy(x => x.EvaluationOrder).ToArray(),
+			HasUnevaluatedKeyword = keywordData.Any(x =>
+				x.Handler is UnevaluatedItemsKeyword or
+					UnevaluatedPropertiesKeyword or
+					Keywords.Draft201909.UnevaluatedItemsKeyword),
 			RelativePath = context.RelativePath
 		};
 
@@ -401,7 +405,8 @@ public class JsonSchema : IBaseDocument
 			EvaluationPath = JsonPointer.Empty,
 			Scope = new(BaseUri),
 			CanOptimize = options.OutputFormat == OutputFormat.Flag,
-			EvaluatedNodes = new()
+			EvaluatedNodes = new(),
+			KeywordEvaluationPool = new()
 		};
 
 		var results = Root.Evaluate(context);

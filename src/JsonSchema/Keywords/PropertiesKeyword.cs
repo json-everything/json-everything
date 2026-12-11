@@ -43,7 +43,7 @@ public class PropertiesKeyword : IKeywordHandler
 		if (value.EnumerateObject().Any(x => x.Value.ValueKind is not (JsonValueKind.Object or JsonValueKind.True or JsonValueKind.False)))
 			throw new JsonSchemaException("Values must be valid schemas");
 
-		return null;
+		return value.EnumerateObject().Select(x => x.Name).ToArray();
 	}
 
 	/// <summary>
@@ -81,12 +81,14 @@ public class PropertiesKeyword : IKeywordHandler
 		var propertyNames = new HashSet<string>();
 		var failedProperties = new HashSet<string>();
 
-		foreach (var subschema in keyword.Subschemas)
+		var subschemaPropertyNames = (string[])keyword.Value!;
+		for (int i = 0; i < keyword.Subschemas.Length; i++)
 		{
+			var subschema = keyword.Subschemas[i];
 			var instance = subschema.RelativePath.Evaluate(context.Instance);
 			if (!instance.HasValue) continue;
 
-			var propertyName = subschema.RelativePath[0].ToString();
+			var propertyName = subschemaPropertyNames[i];
 			propertyNames.Add(propertyName);
 
 			var propContext = context with
