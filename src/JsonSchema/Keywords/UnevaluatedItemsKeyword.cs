@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
+using Json.Pointer;
 
 namespace Json.Schema.Keywords;
 
@@ -93,7 +94,7 @@ public class UnevaluatedItemsKeyword : IKeywordHandler
 				{
 					InstanceLocation = context.InstanceLocation.Combine(i),
 					Instance = instance,
-					EvaluationPath = context.EvaluationPath.Combine(Name)
+					EvaluationPath = context.Options.OutputFormat == OutputFormat.Flag ? JsonPointer.Empty : context.EvaluationPath.Combine(Name)
 				};
 
 				var local = subschema.Evaluate(itemContext);
@@ -110,7 +111,7 @@ public class UnevaluatedItemsKeyword : IKeywordHandler
 			IsValid = isValid,
 			Details = subschemaEvaluations.ToArray(),
 			Annotation = JsonElementExtensions.True,
-			Error = isValid || !context.Options.IncludeApplicatorErrors
+			Error = isValid || !context.Options.IncludeApplicatorErrors || context.Options.OutputFormat == OutputFormat.Flag
 				? null
 				: ErrorMessages.GetUnevaluatedItems(context.Options.Culture)
 					.ReplaceToken("failed", failedIndexes.ToArray(), JsonSchemaSerializerContext.Default.Int32Array)

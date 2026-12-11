@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
+using Json.Pointer;
 
 namespace Json.Schema.Keywords;
 
@@ -97,7 +98,7 @@ public class ContainsKeyword : IKeywordHandler
 			{
 				InstanceLocation = context.InstanceLocation.Combine(i),
 				Instance = instance,
-				EvaluationPath = context.EvaluationPath.Combine(Name)
+				EvaluationPath = context.Options.OutputFormat == OutputFormat.Flag ? JsonPointer.Empty : context.EvaluationPath.Combine(Name)
 			};
 
 			var result = subschema.Evaluate(itemContext);
@@ -112,14 +113,14 @@ public class ContainsKeyword : IKeywordHandler
 		if (limits.Min > found.Count)
 		{
 			valid = false;
-			error = ErrorMessages.GetContainsTooFew(context.Options.Culture)
+			error = context.Options.OutputFormat == OutputFormat.Flag ? null : ErrorMessages.GetContainsTooFew(context.Options.Culture)
 				.ReplaceToken("received", found.Count)
 				.ReplaceToken("minimum", limits.Min);
 		}
 		else if (found.Count > limits.Max)
 		{
 			valid = false;
-			error = ErrorMessages.GetContainsTooMany(context.Options.Culture)
+			error = context.Options.OutputFormat == OutputFormat.Flag ? null : ErrorMessages.GetContainsTooMany(context.Options.Culture)
 				.ReplaceToken("received", found.Count)
 				.ReplaceToken("maximum", limits.Max.Value);
 		}

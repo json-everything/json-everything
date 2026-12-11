@@ -83,7 +83,7 @@ public class MinPropertiesKeyword : IKeywordHandler
 		{
 			Keyword = Name,
 			IsValid = false,
-			Error = ErrorMessages.GetMinProperties(context.Options.Culture)
+			Error = context.Options.OutputFormat == OutputFormat.Flag ? null : ErrorMessages.GetMinProperties(context.Options.Culture)
 				.ReplaceToken("received", instance)
 				.ReplaceToken("limit", min)
 		};

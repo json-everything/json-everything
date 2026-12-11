@@ -2,6 +2,7 @@
 using System.Linq;
 using System.Text.Json;
 using System.Text.RegularExpressions;
+using Json.Pointer;
 
 namespace Json.Schema.Keywords;
 
@@ -108,7 +109,7 @@ public class AdditionalPropertiesKeyword : IKeywordHandler
 		var failedProperties = new HashSet<string>();
 		var subschema = keyword.Subschemas[0];
 
-		var evaluationPath = context.EvaluationPath.Combine(Name);
+		var evaluationPath = context.Options.OutputFormat == OutputFormat.Flag ? JsonPointer.Empty : context.EvaluationPath.Combine(Name);
 		foreach (var instance in context.Instance.EnumerateObject())
 		{
 			if (knownProperties.Properties.Contains(instance.Name)) continue;
@@ -140,7 +141,7 @@ public class AdditionalPropertiesKeyword : IKeywordHandler
 			IsValid = isValid,
 			Details = subschemaEvaluations.ToArray(),
 			Annotation = JsonElementExtensions.True,
-			Error = isValid || !context.Options.IncludeApplicatorErrors
+			Error = isValid || !context.Options.IncludeApplicatorErrors || context.Options.OutputFormat == OutputFormat.Flag
 				? null
 				: ErrorMessages.GetAdditionalProperties(context.Options.Culture)
 					.ReplaceToken("failed", failedProperties, JsonSchemaSerializerContext.Default.HashSetString)

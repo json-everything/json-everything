@@ -76,7 +76,7 @@ public class PatternKeyword : IKeywordHandler
 		{
 			Keyword = Name,
 			IsValid = false,
-			Error = ErrorMessages.GetPattern(context.Options.Culture)
+			Error = context.Options.OutputFormat == OutputFormat.Flag ? null : ErrorMessages.GetPattern(context.Options.Culture)
 				.ReplaceToken("pattern", regex.ToString())
 		};
 	}

@@ -65,7 +65,7 @@ public class EnumKeyword : IKeywordHandler
 			{
 				IsValid = false,
 				Keyword = Name,
-				Error = ErrorMessages.GetEnum(context.Options.Culture)
+				Error = context.Options.OutputFormat == OutputFormat.Flag ? null : ErrorMessages.GetEnum(context.Options.Culture)
 					.ReplaceToken("received", context.Instance, JsonSchemaSerializerContext.Default.JsonElement)
 					.ReplaceToken("values", keyword.RawValue!, JsonSchemaSerializerContext.Default.JsonElement)
 			};

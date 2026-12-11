@@ -108,7 +108,7 @@ public class ItemsKeyword : IKeywordHandler
 		{
 			var subschema = keyword.Subschemas[0];
 
-			var evaluationPath = context.EvaluationPath.Combine(Name);
+			var evaluationPath = context.Options.OutputFormat == OutputFormat.Flag ? JsonPointer.Empty : context.EvaluationPath.Combine(Name);
 			var i = 0;
 			foreach (var instance in context.Instance.EnumerateArray())
 			{
@@ -132,12 +132,12 @@ public class ItemsKeyword : IKeywordHandler
 			var i = 0;
 			foreach (var (subschema,instance) in pairs)
 			{
-				var evaluationPath = context.EvaluationPath.Combine(i);
+				var evaluationPath = context.Options.OutputFormat == OutputFormat.Flag ? JsonPointer.Empty : context.EvaluationPath.Combine(i);
 				var itemContext = context with
 				{
 					InstanceLocation = context.InstanceLocation.Combine(i),
 					Instance = instance,
-					EvaluationPath = evaluationPath.Combine(Name, i)
+					EvaluationPath = context.Options.OutputFormat == OutputFormat.Flag ? JsonPointer.Empty : evaluationPath.Combine(Name, i)
 				};
 
 				subschemaEvaluations.Add(subschema.Evaluate(itemContext));
@@ -154,7 +154,7 @@ public class ItemsKeyword : IKeywordHandler
 			IsValid = isValid,
 			Details = subschemaEvaluations.ToArray(),
 			Annotation = annotation,
-			Error = isValid || !context.Options.IncludeApplicatorErrors
+			Error = isValid || !context.Options.IncludeApplicatorErrors || context.Options.OutputFormat == OutputFormat.Flag
 				? null
 				: ErrorMessages.GetItems(context.Options.Culture)
 					.ReplaceToken("failed", subschemaEvaluations.Select((r, i) => (r, i))

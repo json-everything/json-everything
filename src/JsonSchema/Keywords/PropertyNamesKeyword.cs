@@ -2,6 +2,7 @@
 using System.Linq;
 using System.Text.Json;
 using Json.More;
+using Json.Pointer;
 
 namespace Json.Schema.Keywords;
 
@@ -73,7 +74,7 @@ public class PropertyNamesKeyword : IKeywordHandler
 		var failedNames = new HashSet<string>();
 		var subschema = keyword.Subschemas[0];
 
-		var evaluationPath = context.EvaluationPath.Combine(Name);
+		var evaluationPath = context.Options.OutputFormat == OutputFormat.Flag ? JsonPointer.Empty : context.EvaluationPath.Combine(Name);
 		foreach (var instance in context.Instance.EnumerateObject())
 		{
 			var itemContext = context with
@@ -101,7 +102,7 @@ public class PropertyNamesKeyword : IKeywordHandler
 			Keyword = Name,
 			IsValid = isValid,
 			Details = subschemaEvaluations.ToArray(),
-			Error = isValid
+			Error = isValid || context.Options.OutputFormat == OutputFormat.Flag
 				? null
 				: ErrorMessages.GetPropertyNames(context.Options.Culture)
 					.ReplaceToken("failed", failedNames, JsonSchemaSerializerContext.Default.HashSetString)

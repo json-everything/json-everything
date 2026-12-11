@@ -1,5 +1,6 @@
 ﻿using System.Linq;
 using System.Text.Json;
+using Json.Pointer;
 
 namespace Json.Schema.Keywords;
 
@@ -74,7 +75,7 @@ public class ElseKeyword : IKeywordHandler
 		var subschema = keyword.Subschemas[0];
 		var oneOfContext = context with
 		{
-			EvaluationPath = context.EvaluationPath.Combine(Name)
+			EvaluationPath = context.Options.OutputFormat == OutputFormat.Flag ? JsonPointer.Empty : context.EvaluationPath.Combine(Name)
 		};
 		var result = subschema.Evaluate(oneOfContext);
 
@@ -83,7 +84,7 @@ public class ElseKeyword : IKeywordHandler
 			Keyword = Name,
 			IsValid = result.IsValid,
 			Details = [result],
-			Error = result.IsValid || !context.Options.IncludeApplicatorErrors
+			Error = result.IsValid || !context.Options.IncludeApplicatorErrors || context.Options.OutputFormat == OutputFormat.Flag
 				? null
 				: ErrorMessages.GetElse(context.Options.Culture)
 		};

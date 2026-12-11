@@ -5,7 +5,6 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using Json.More;
 using Json.Pointer;
-using Json.Schema.Keywords;
 
 namespace Json.Schema;
 
@@ -16,7 +15,8 @@ namespace Json.Schema;
 [JsonConverter(typeof(EvaluationResultsJsonConverter))]
 public class EvaluationResults
 {
-	private readonly Uri _currentUri;
+	private readonly Uri? _baseUri;
+	private readonly JsonPointer _pathFromResourceRoot;
 	private readonly HashSet<string>? _backgroundAnnotations;
 	private Uri? _schemaLocation;
 
@@ -73,10 +73,11 @@ public class EvaluationResults
 #pragma warning disable CS8618 // Non-nullable field must contain a non-null value when exiting constructor. Consider adding the 'required' modifier or declaring as nullable.
 	internal EvaluationResults(){}
 
-	internal EvaluationResults(JsonPointer evaluationPath, Uri schemaLocation, JsonPointer instanceLocation, EvaluationOptions options)
+	internal EvaluationResults(JsonPointer evaluationPath, Uri baseUri, JsonPointer pathFromResourceRoot, JsonPointer instanceLocation, EvaluationOptions options)
 	{
 		EvaluationPath = evaluationPath;
-		_schemaLocation = schemaLocation;
+		_baseUri = baseUri;
+		_pathFromResourceRoot = pathFromResourceRoot;
 		InstanceLocation = instanceLocation;
 
 		IncludeDroppedAnnotations = options.PreserveDroppedAnnotations;
@@ -91,7 +92,8 @@ public class EvaluationResults
 	{
 		IsValid = other.IsValid;
 		EvaluationPath = other.EvaluationPath;
-		_currentUri = other._currentUri;
+		_baseUri = other._baseUri;
+		_pathFromResourceRoot = other._pathFromResourceRoot;
 		_schemaLocation = other._schemaLocation;
 		InstanceLocation = other.InstanceLocation;
 		Annotations = other.Annotations?.ToDictionary(x => x.Key, x => x.Value);
@@ -102,30 +104,10 @@ public class EvaluationResults
 
 	private Uri BuildSchemaLocation()
 	{
-		var localEvaluationPathSegmentCount = EvaluationPath.SegmentCount;
-		for (var i = EvaluationPath.SegmentCount - 1; i >= 0; i--)
-		{
-			var segment = EvaluationPath[i];
-			if (segment == RefKeyword.Instance.Name ||
-			    segment == Keywords.Draft201909.RecursiveRefKeyword.Instance.Name ||
-			    segment == DynamicRefKeyword.Instance.Name)
-			{
-				localEvaluationPathSegmentCount = i + 1;
-				break;
-			}
-		}
+		// Results from optimized evaluation carry no location data.
+		if (_baseUri is null) return null!;
 
-		JsonPointer fragment; // 2 allocations
-		if (localEvaluationPathSegmentCount == 0)
-			fragment = JsonPointer.Empty;
-		else if (localEvaluationPathSegmentCount == EvaluationPath.SegmentCount)
-			fragment = EvaluationPath;
-		else
-			fragment = EvaluationPath.GetLocal(localEvaluationPathSegmentCount);
-
-		return fragment == JsonPointer.Empty
-			? _currentUri
-			: new Uri(_currentUri, "#" + fragment);
+		return new Uri(_baseUri, $"#{_pathFromResourceRoot}");
 	}
 
 	/// <summary>

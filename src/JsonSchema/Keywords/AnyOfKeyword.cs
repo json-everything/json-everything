@@ -94,7 +94,7 @@ public class AnyOfKeyword : IKeywordHandler
 		{
 			var itemContext = context with
 			{
-				EvaluationPath = context.EvaluationPath.Combine(Name, i)
+				EvaluationPath = context.Options.OutputFormat == OutputFormat.Flag ? JsonPointer.Empty : context.EvaluationPath.Combine(Name, i)
 			};
 
 			var local = subschema.Evaluate(itemContext);
@@ -116,7 +116,7 @@ public class AnyOfKeyword : IKeywordHandler
 			Keyword = Name,
 			IsValid = isValid,
 			Details = subschemaEvaluations.ToArray(),
-			Error = isValid || !context.Options.IncludeApplicatorErrors
+			Error = isValid || !context.Options.IncludeApplicatorErrors || context.Options.OutputFormat == OutputFormat.Flag
 				? null
 				: ErrorMessages.GetAnyOf(context.Options.Culture)
 		};

@@ -99,7 +99,7 @@ public class PatternPropertiesKeyword : IKeywordHandler
 			var pattern = subschema.RelativePath[subschema.RelativePath.SegmentCount - 1].ToString();
 			var regex = regexes[pattern];
 
-			var evaluationPath = context.EvaluationPath.Combine(Name, pattern);
+			var evaluationPath = context.Options.OutputFormat == OutputFormat.Flag ? JsonPointer.Empty : context.EvaluationPath.Combine(Name, pattern);
 
 			foreach (var property in properties)
 			{
@@ -134,7 +134,7 @@ public class PatternPropertiesKeyword : IKeywordHandler
 			IsValid = isValid,
 			Details = subschemaEvaluations.ToArray(),
 			Annotation = JsonSerializer.SerializeToElement(propertyNames, JsonSchemaSerializerContext.Default.HashSetString),
-			Error = isValid || !context.Options.IncludeApplicatorErrors
+			Error = isValid || !context.Options.IncludeApplicatorErrors || context.Options.OutputFormat == OutputFormat.Flag
 				? null
 				: ErrorMessages.GetPatternProperties(context.Options.Culture)
 					.ReplaceToken("failed", failedProperties, JsonSchemaSerializerContext.Default.HashSetString)

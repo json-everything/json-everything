@@ -144,7 +144,7 @@ public partial class DynamicRefKeyword : Json.Schema.Keywords.DynamicRefKeyword
 
 		var refContext = context with
 		{
-			EvaluationPath = context.EvaluationPath.Combine(Name)
+			EvaluationPath = context.Options.OutputFormat == OutputFormat.Flag ? JsonPointer.Empty : context.EvaluationPath.Combine(Name)
 		};
 
 		var subschemaEvaluation = subschema.Evaluate(refContext);

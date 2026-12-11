@@ -93,7 +93,7 @@ public class PropertiesKeyword : IKeywordHandler
 			{
 				InstanceLocation = context.InstanceLocation.Combine(subschema.RelativePath),
 				Instance = instance.Value,
-				EvaluationPath = context.EvaluationPath.Combine(Name, propertyName)
+				EvaluationPath = context.Options.OutputFormat == OutputFormat.Flag ? JsonPointer.Empty : context.EvaluationPath.Combine(Name, propertyName)
 			};
 
 			var local = subschema.Evaluate(propContext);
@@ -116,7 +116,7 @@ public class PropertiesKeyword : IKeywordHandler
 			IsValid = isValid,
 			Details = subschemaEvaluations.ToArray(),
 			Annotation = JsonSerializer.SerializeToElement(propertyNames, JsonSchemaSerializerContext.Default.HashSetString),
-			Error = isValid || !context.Options.IncludeApplicatorErrors
+			Error = isValid || !context.Options.IncludeApplicatorErrors || context.Options.OutputFormat == OutputFormat.Flag
 				? null
 				: ErrorMessages.GetProperties(context.Options.Culture)
 					.ReplaceToken("failed", failedProperties, JsonSchemaSerializerContext.Default.HashSetString)

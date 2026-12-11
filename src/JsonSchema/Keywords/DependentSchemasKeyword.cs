@@ -95,7 +95,7 @@ public class DependentSchemasKeyword : IKeywordHandler
 
 			var propContext = context with
 			{
-				EvaluationPath = context.EvaluationPath.Combine(Name, property.Name)
+				EvaluationPath = context.Options.OutputFormat == OutputFormat.Flag ? JsonPointer.Empty : context.EvaluationPath.Combine(Name, property.Name)
 			};
 
 			var local = keyword.Subschemas[schemaIndex].Evaluate(propContext);
@@ -116,7 +116,7 @@ public class DependentSchemasKeyword : IKeywordHandler
 			Keyword = Name,
 			IsValid = isValid,
 			Details = subschemaEvaluations.ToArray(),
-			Error = isValid
+			Error = isValid || context.Options.OutputFormat == OutputFormat.Flag
 				? null
 				: ErrorMessages.GetDependentSchemas(context.Options.Culture)
 					.ReplaceToken("value", failedProperties, JsonSchemaSerializerContext.Default.HashSetString)

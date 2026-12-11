@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Text.Json;
+using Json.Pointer;
 
 namespace Json.Schema.Keywords.Draft201909;
 
@@ -74,7 +75,7 @@ public class RecursiveRefKeyword : RefKeyword
 
 			var refContext = context with
 			{
-				EvaluationPath = context.EvaluationPath.Combine(Name)
+				EvaluationPath = context.Options.OutputFormat == OutputFormat.Flag ? JsonPointer.Empty : context.EvaluationPath.Combine(Name)
 			};
 
 			var subschemaEvaluation = subschema.Evaluate(refContext);

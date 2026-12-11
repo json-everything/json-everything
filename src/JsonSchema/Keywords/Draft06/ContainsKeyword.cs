@@ -1,6 +1,7 @@
 ﻿using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
+using Json.Pointer;
 
 namespace Json.Schema.Keywords.Draft06;
 
@@ -53,7 +54,7 @@ public class ContainsKeyword : Json.Schema.Keywords.ContainsKeyword
 		var subschemaEvaluations = new List<EvaluationResults>();
 		var subschema = keyword.Subschemas[0];
 
-		var evaluationPath = context.EvaluationPath.Combine(Name);
+		var evaluationPath = context.Options.OutputFormat == OutputFormat.Flag ? JsonPointer.Empty : context.EvaluationPath.Combine(Name);
 		var i = 0;
 		foreach (var instance in context.Instance.EnumerateArray())
 		{
@@ -61,7 +62,7 @@ public class ContainsKeyword : Json.Schema.Keywords.ContainsKeyword
 			{
 				InstanceLocation = context.InstanceLocation.Combine(i),
 				Instance = instance,
-				EvaluationPath = evaluationPath.Combine(Name)
+				EvaluationPath = context.Options.OutputFormat == OutputFormat.Flag ? JsonPointer.Empty : evaluationPath.Combine(Name)
 			};
 
 			subschemaEvaluations.Add(subschema.Evaluate(itemContext));
@@ -72,7 +73,7 @@ public class ContainsKeyword : Json.Schema.Keywords.ContainsKeyword
 		string? error = null;
 		if (found)
 		{
-			error = ErrorMessages.GetContainsTooFew(context.Options.Culture)
+			error = context.Options.OutputFormat == OutputFormat.Flag ? null : ErrorMessages.GetContainsTooFew(context.Options.Culture)
 				.ReplaceToken("received", found)
 				.ReplaceToken("minimum", 1);
 		}

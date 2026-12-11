@@ -110,7 +110,7 @@ public class DependentRequiredKeyword : IKeywordHandler
 		{
 			Keyword = Name,
 			IsValid = false,
-			Error = ErrorMessages.GetDependentRequired(context.Options.Culture)
+			Error = context.Options.OutputFormat == OutputFormat.Flag ? null : ErrorMessages.GetDependentRequired(context.Options.Culture)
 				.ReplaceToken("missing", missing, JsonSchemaSerializerContext.Default.HashSetString)
 		};
 	}

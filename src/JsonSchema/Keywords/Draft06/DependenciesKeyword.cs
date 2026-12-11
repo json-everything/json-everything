@@ -152,7 +152,7 @@ public class DependenciesKeyword : IKeywordHandler
 			{
 				var propContext = context with
 				{
-					EvaluationPath = context.EvaluationPath.Combine(Name, dependency.Key)
+					EvaluationPath = context.Options.OutputFormat == OutputFormat.Flag ? JsonPointer.Empty : context.EvaluationPath.Combine(Name, dependency.Key)
 				};
 
 				subschemaEvaluations ??= [];
@@ -172,7 +172,7 @@ public class DependenciesKeyword : IKeywordHandler
 			Keyword = Name,
 			IsValid = false,
 			Details = subschemaEvaluations?.ToArray(),
-			Error = missing is null or { Count: 0 }
+			Error = missing is null or { Count: 0 } || context.Options.OutputFormat == OutputFormat.Flag
 				? null
 				: ErrorMessages.GetDependentRequired(context.Options.Culture)
 					.ReplaceToken("missing", missing, JsonSchemaSerializerContext.Default.HashSetString)

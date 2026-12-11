@@ -106,7 +106,7 @@ public class UniqueItemsKeyword : IKeywordHandler
 		{
 			Keyword = Name,
 			IsValid = valid,
-			Error = valid
+			Error = valid || context.Options.OutputFormat == OutputFormat.Flag
 				? null
 				: ErrorMessages.GetUniqueItems(context.Options.Culture)
 					.ReplaceToken("duplicates", matches!.ToArray())

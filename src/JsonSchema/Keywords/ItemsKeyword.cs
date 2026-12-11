@@ -1,6 +1,7 @@
 ﻿using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
+using Json.Pointer;
 
 namespace Json.Schema.Keywords;
 
@@ -76,7 +77,7 @@ public class ItemsKeyword : IKeywordHandler
 		var subschemaEvaluations = new List<EvaluationResults>();
 		var subschema = keyword.Subschemas[0];
 
-		var evaluationPath = context.EvaluationPath.Combine(Name);
+		var evaluationPath = context.Options.OutputFormat == OutputFormat.Flag ? JsonPointer.Empty : context.EvaluationPath.Combine(Name);
 		var i = 0;
 		foreach (var instance in context.Instance.EnumerateArray().Skip(prefixItemsCount))
 		{
@@ -84,7 +85,7 @@ public class ItemsKeyword : IKeywordHandler
 			{
 				InstanceLocation = context.InstanceLocation.Combine(i),
 				Instance = instance,
-				EvaluationPath = evaluationPath.Combine(Name)
+				EvaluationPath = context.Options.OutputFormat == OutputFormat.Flag ? JsonPointer.Empty : evaluationPath.Combine(Name)
 			};
 
 			var local = subschema.Evaluate(itemContext);
@@ -107,7 +108,7 @@ public class ItemsKeyword : IKeywordHandler
 			IsValid = isValid,
 			Details = subschemaEvaluations.ToArray(),
 			Annotation = JsonElementExtensions.True,
-			Error = isValid || !context.Options.IncludeApplicatorErrors
+			Error = isValid || !context.Options.IncludeApplicatorErrors || context.Options.OutputFormat == OutputFormat.Flag
 				? null
 				: ErrorMessages.GetItems(context.Options.Culture)
 					.ReplaceToken("failed", subschemaEvaluations

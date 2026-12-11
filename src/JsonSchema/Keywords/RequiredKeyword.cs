@@ -94,7 +94,7 @@ public class RequiredKeyword : IKeywordHandler
 		{
 			Keyword = Name,
 			IsValid = false,
-			Error = ErrorMessages.GetRequired(context.Options.Culture)
+			Error = context.Options.OutputFormat == OutputFormat.Flag ? null : ErrorMessages.GetRequired(context.Options.Culture)
 				.ReplaceToken("missing", missing, JsonSchemaSerializerContext.Default.HashSetString)
 		};
 	}

@@ -115,7 +115,7 @@ public class TypeKeyword : IKeywordHandler
 		{
 			Keyword = Name,
 			IsValid = false,
-			Error = ErrorMessages.GetType(context.Options.Culture).
+			Error = context.Options.OutputFormat == OutputFormat.Flag ? null : ErrorMessages.GetType(context.Options.Culture).
 				ReplaceToken("received", instanceType, JsonSchemaSerializerContext.Default.SchemaValueType).
 				ReplaceToken("expected", expectedType.ToString().ToLower())
 		};

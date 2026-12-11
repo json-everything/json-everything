@@ -90,7 +90,7 @@ public class PrefixItemsKeyword : IKeywordHandler
 			{
 				InstanceLocation = context.InstanceLocation.Combine(i),
 				Instance = instance,
-				EvaluationPath = context.EvaluationPath.Combine(Name, i)
+				EvaluationPath = context.Options.OutputFormat == OutputFormat.Flag ? JsonPointer.Empty : context.EvaluationPath.Combine(Name, i)
 			};
 
 			var local = subschema.Evaluate(itemContext);
@@ -113,7 +113,7 @@ public class PrefixItemsKeyword : IKeywordHandler
 			IsValid = isValid,
 			Details = subschemaEvaluations.ToArray(),
 			Annotation = (subschemaEvaluations.Count - 1).AsJsonElement(),
-			Error = isValid || !context.Options.IncludeApplicatorErrors
+			Error = isValid || !context.Options.IncludeApplicatorErrors || context.Options.OutputFormat == OutputFormat.Flag
 				? null
 				: ErrorMessages.GetPrefixItems(context.Options.Culture)
 					.ReplaceToken("failed", subschemaEvaluations

@@ -89,7 +89,7 @@ public class JsonSchemaNode
 #pragma warning disable CS0618 // Type or member is obsolete
 		var results = context.CanOptimize
 			? new EvaluationResults()
-			: new EvaluationResults(context.EvaluationPath, new Uri(baseUri, $"#{PathFromResourceRoot}"), context.InstanceLocation, context.Options);
+			: new EvaluationResults(context.EvaluationPath, baseUri, PathFromResourceRoot, context.InstanceLocation, context.Options);
 #pragma warning restore CS0618 // Type or member is obsolete
 		if (Source.ValueKind == JsonValueKind.True)
 		{
@@ -98,13 +98,16 @@ public class JsonSchemaNode
 		if (Source.ValueKind == JsonValueKind.False)
 		{
 			results.IsValid = false;
-			results.Errors = new() { [""] = ErrorMessages.FalseSchema };
+			if (context.Options.OutputFormat != OutputFormat.Flag)
+				results.Errors = new() { [""] = ErrorMessages.FalseSchema };
 			return results;
 		}
 
 		var evaluationRegistration = (this, context.InstanceLocation);
 		if (context.EvaluatedNodes.Any(x => x == evaluationRegistration))
-			throw new JsonSchemaException($"Cycle detected at evaluation path '{context.EvaluationPath}' and instance location '{context.InstanceLocation}'");
+			throw new JsonSchemaException(context.Options.OutputFormat == OutputFormat.Flag
+				? $"Cycle detected at instance location '{context.InstanceLocation}'"
+				: $"Cycle detected at evaluation path '{context.EvaluationPath}' and instance location '{context.InstanceLocation}'");
 		context.EvaluatedNodes.Push(evaluationRegistration);
 
 		var newScope = !Equals(BaseUri, context.Scope.LocalScope);

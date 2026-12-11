@@ -1,4 +1,5 @@
 ﻿using System.Text.Json;
+using Json.Pointer;
 
 namespace Json.Schema.Keywords;
 
@@ -69,7 +70,7 @@ public class IfKeyword : IKeywordHandler
 		var subschema = keyword.Subschemas[0];
 		var oneOfContext = context with
 		{
-			EvaluationPath = context.EvaluationPath.Combine(Name)
+			EvaluationPath = context.Options.OutputFormat == OutputFormat.Flag ? JsonPointer.Empty : context.EvaluationPath.Combine(Name)
 		};
 		var result = subschema.Evaluate(oneOfContext);
 

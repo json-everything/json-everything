@@ -85,7 +85,7 @@ public class MaxLengthKeyword : IKeywordHandler
 		{
 			Keyword = Name,
 			IsValid = false,
-			Error = ErrorMessages.GetMaxLength(context.Options.Culture)
+			Error = context.Options.OutputFormat == OutputFormat.Flag ? null : ErrorMessages.GetMaxLength(context.Options.Culture)
 				.ReplaceToken("received", length)
 				.ReplaceToken("limit", max)
 		};

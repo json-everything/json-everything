@@ -83,7 +83,7 @@ public class MaxPropertiesKeyword : IKeywordHandler
 		{
 			Keyword = Name,
 			IsValid = false,
-			Error = ErrorMessages.GetMaxProperties(context.Options.Culture)
+			Error = context.Options.OutputFormat == OutputFormat.Flag ? null : ErrorMessages.GetMaxProperties(context.Options.Culture)
 				.ReplaceToken("received", instance)
 				.ReplaceToken("limit", max)
 		};

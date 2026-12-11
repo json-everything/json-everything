@@ -1,5 +1,6 @@
 ﻿using System.Text.Json;
 using System.Text.RegularExpressions;
+using Json.Pointer;
 
 namespace Json.Schema.Keywords;
 
@@ -91,7 +92,7 @@ public partial class DynamicRefKeyword : IKeywordHandler
 
 		var refContext = context with
 		{
-			EvaluationPath = context.EvaluationPath.Combine(Name)
+			EvaluationPath = context.Options.OutputFormat == OutputFormat.Flag ? JsonPointer.Empty : context.EvaluationPath.Combine(Name)
 		};
 
 		var subschemaEvaluation = subschema.Evaluate(refContext);
