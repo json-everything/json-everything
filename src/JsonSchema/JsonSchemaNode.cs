@@ -48,6 +48,7 @@ public class JsonSchemaNode
 	/// <summary>
 	/// Gets the collection of keyword data this subschema.
 	/// </summary>
+	/// <remarks>The keywords are in evaluation order.</remarks>
 	public KeywordData[] Keywords { get; init; } = [];
 
 	/// <summary>
@@ -59,6 +60,12 @@ public class JsonSchemaNode
 	[Obsolete("This is only for advanced usage.")]
 	public JsonPointer PathFromResourceRoot { get; set; }
 #pragma warning restore CS1591 // Missing XML comment for publicly visible type or member
+
+	/// <summary>
+	/// Gets whether <see cref="Keywords"/> includes a keyword that reads the annotations of other keywords to find
+	/// unevaluated items or properties.
+	/// </summary>
+	internal bool HasUnevaluatedKeyword { get; init; }
 
 	internal JsonSchemaNode()
 	{
@@ -81,10 +88,7 @@ public class JsonSchemaNode
 			? context.Scope.LocalScope
 			: BaseUri;
 
-		context.CanOptimize &= Keywords.All(x =>
-			x.Handler is not (UnevaluatedItemsKeyword or
-				UnevaluatedPropertiesKeyword or
-				Schema.Keywords.Draft201909.UnevaluatedItemsKeyword));
+		context.CanOptimize &= !HasUnevaluatedKeyword;
 
 #pragma warning disable CS0618 // Type or member is obsolete
 		var results = context.CanOptimize
@@ -104,10 +108,13 @@ public class JsonSchemaNode
 		}
 
 		var evaluationRegistration = (this, context.InstanceLocation);
-		if (context.EvaluatedNodes.Any(x => x == evaluationRegistration))
-			throw new JsonSchemaException(context.Options.OutputFormat == OutputFormat.Flag
-				? $"Cycle detected at instance location '{context.InstanceLocation}'"
-				: $"Cycle detected at evaluation path '{context.EvaluationPath}' and instance location '{context.InstanceLocation}'");
+		foreach (var evaluatedNode in context.EvaluatedNodes)
+		{
+			if (evaluatedNode == evaluationRegistration)
+				throw new JsonSchemaException(context.Options.OutputFormat == OutputFormat.Flag
+					? $"Cycle detected at instance location '{context.InstanceLocation}'"
+					: $"Cycle detected at evaluation path '{context.EvaluationPath}' and instance location '{context.InstanceLocation}'");
+		}
 		context.EvaluatedNodes.Push(evaluationRegistration);
 
 		var newScope = !Equals(BaseUri, context.Scope.LocalScope);
@@ -115,9 +122,9 @@ public class JsonSchemaNode
 			context.Scope.Push(BaseUri);
 
 		results.IsValid = true;
-		context.EvaluatedKeywords = new KeywordEvaluation[Keywords.Length];
+		context.EvaluatedKeywords = context.KeywordEvaluationPool.Rent(Keywords.Length);
 		int i = 0;
-		foreach (var keyword in Keywords.OrderBy(x => x.EvaluationOrder))
+		foreach (var keyword in Keywords)
 		{
 			var evaluation = keyword.Handler.Evaluate(keyword, context);
 			context.EvaluatedKeywords[i] = evaluation;
@@ -172,6 +179,8 @@ public class JsonSchemaNode
 				}
 			}
 		}
+
+		context.KeywordEvaluationPool.Return(context.EvaluatedKeywords);
 
 		if (newScope)
 			context.Scope.Pop();

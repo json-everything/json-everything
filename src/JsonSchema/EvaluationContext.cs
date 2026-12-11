@@ -95,4 +95,6 @@ public struct EvaluationContext
 	public bool CanOptimize { get; internal set; }
 
 	internal Stack<(JsonSchemaNode, JsonPointer)> EvaluatedNodes { get; init; }
+
+	internal KeywordEvaluationPool KeywordEvaluationPool { get; init; }
 }
