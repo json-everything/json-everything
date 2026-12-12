@@ -24,10 +24,12 @@ html[data-bs-theme="light"] body {
 	color: rgb(33, 37, 41);
 }
 
+/* main is a flex item of .page. Without min-width: 0, the editors' pixel widths set its minimum width, and the page grows past the window. */
 main {
 	display: flex;
 	flex-direction: column;
   flex: 1;
+	min-width: 0;
 }
 
 header {
@@ -334,6 +336,42 @@ html[data-bs-theme="light"] .header-tooltip {
 	background-color: #271a3b;
 	color: rgb(175, 176, 177);
 	border: none;
+}
+
+/*--- CONFIRM DIALOG ---*/
+.modal-backdrop-dim {
+	position: fixed;
+	inset: 0;
+	z-index: 2000;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	background: rgba(0, 0, 0, 0.6);
+}
+
+.confirm-dialog {
+	width: min(28rem, calc(100vw - 2rem));
+	padding: 1.25rem;
+	border: 1px solid rgba(127, 127, 127, 0.4);
+	border-radius: 6px;
+	background: #2f2f31;
+	color: rgb(216, 216, 216);
+	box-shadow: 0 0.5rem 1.5rem rgba(0, 0, 0, 0.5);
+}
+
+.confirm-dialog-title {
+	margin-bottom: 0.75rem;
+}
+
+html[data-bs-theme="light"] .modal-backdrop-dim {
+	background: rgba(0, 0, 0, 0.4);
+}
+
+html[data-bs-theme="light"] .confirm-dialog {
+	background: white;
+	color: rgb(33, 37, 41);
+	border-color: rgba(0, 0, 0, 0.15);
+	box-shadow: 0 0.5rem 1.5rem rgba(0, 0, 0, 0.2);
 }
 
 /*--- DOCS ---*/

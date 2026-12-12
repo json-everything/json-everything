@@ -1,0 +1,44 @@
+@if (_completion is not null)
+{
+	<div class="modal-backdrop-dim" @onclick="() => Close(false)">
+		<div class="confirm-dialog" role="dialog" aria-modal="true" @onclick:stopPropagation="true">
+			<h5 class="confirm-dialog-title">@_title</h5>
+			<p>@_message</p>
+			<div class="hstack gap-2 justify-content-end">
+				<button type="button" class="btn btn-secondary" @onclick="() => Close(false)">Cancel</button>
+				<button type="button" class="btn btn-primary" @onclick="() => Close(true)">@_confirmText</button>
+			</div>
+		</div>
+	</div>
+}
+
+@code {
+	private TaskCompletionSource<bool>? _completion;
+	private string _title = string.Empty;
+	private string _message = string.Empty;
+	private string _confirmText = string.Empty;
+
+	/// <summary>
+	/// Shows the dialog and completes with true when the user confirms, or false when the user
+	/// cancels or clicks outside the dialog.
+	/// </summary>
+	public Task<bool> Show(string title, string message, string confirmText)
+	{
+		_completion?.TrySetResult(false);
+
+		_title = title;
+		_message = message;
+		_confirmText = confirmText;
+		_completion = new TaskCompletionSource<bool>();
+		StateHasChanged();
+
+		return _completion.Task;
+	}
+
+	private void Close(bool confirmed)
+	{
+		var completion = _completion;
+		_completion = null;
+		completion?.TrySetResult(confirmed);
+	}
+}

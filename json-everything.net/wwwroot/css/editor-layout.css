@@ -148,3 +148,94 @@
     border-color: #dee2e6;
     box-shadow: none;
 }
+
+.sidebar-tabs {
+    display: flex;
+    border-bottom: 1px solid rgba(127, 127, 127, 0.4);
+}
+
+.sidebar-tab {
+    flex: 1 1 0;
+    padding: 0.5rem;
+    border: none;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+    background: transparent;
+    color: inherit;
+    opacity: 0.7;
+}
+
+.sidebar-tab:hover {
+    background: rgba(127, 127, 127, 0.1);
+    opacity: 1;
+}
+
+.sidebar-tab.active {
+    border-bottom-color: #CCBCD9;
+    font-weight: 600;
+    opacity: 1;
+}
+
+html[data-bs-theme="light"] .sidebar-tab.active {
+    border-bottom-color: #6800B7;
+}
+
+/* Both panels sit in the same grid cell, so the cell is as tall as the taller panel. */
+.sidebar-tab-panels {
+    display: grid;
+}
+
+.sidebar-tab-panel {
+    grid-area: 1 / 1;
+}
+
+.sidebar-tab-panel.inactive {
+    visibility: hidden;
+}
+
+.registry-panel {
+    display: flex;
+    flex-direction: column;
+}
+
+/* A zero height keeps the list out of the cell's height calculation; flex-grow then fills the space the options panel sets. */
+.registry-list {
+    flex: 1 1 auto;
+    height: 0;
+    min-height: 0;
+    overflow: auto;
+    border: 1px solid rgba(127, 127, 127, 0.4);
+    border-radius: 4px;
+}
+
+.registry-empty {
+    padding: 0.375rem 0.75rem;
+    opacity: 0.7;
+}
+
+/* Items take the width of the longest $id so the selection highlight spans the scrolled width. */
+.registry-item {
+    display: block;
+    min-width: 100%;
+    width: max-content;
+    padding: 0.375rem 0.75rem;
+    border: none;
+    background: transparent;
+    color: inherit;
+    font-family: var(--bs-font-monospace);
+    font-size: 0.875rem;
+    text-align: left;
+    white-space: nowrap;
+}
+
+.registry-item:hover {
+    background: rgba(127, 127, 127, 0.2);
+}
+
+.registry-item.selected {
+    background: rgba(80, 10, 136, 0.5);
+}
+
+html[data-bs-theme="light"] .registry-item.selected {
+    background: rgba(80, 10, 136, 0.2);
+}

@@ -12,6 +12,9 @@ public static class HelpContent
 
 		Ensure the options are as desired and click "Run".
 
+		The "Registry" tab saves schemas in your browser.  When a schema defines an `$id`, it can be
+		saved.  These schemas then become available as `$ref` targets in the schema being evaluated.
+
 		All of the `json-everything` vocabulary extensions are also available.  Use these URIs for your
 		`$schema` value to enable them:
 

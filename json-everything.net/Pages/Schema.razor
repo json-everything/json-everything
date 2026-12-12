@@ -19,7 +19,6 @@
 @using System.Text
 @using Json.Pointer
 
-
 @inject DataManager DataManager;
 @inject NavigationManager NavigationManager;
 @inject IJSRuntime JsRuntime;
@@ -62,84 +61,115 @@
 					</InputSelect>
 				</label>
 				<div class="vstack @EvaluationOptionsVisibility">
-					<label class="my-2">
-						Spec Version (<span class="small"><span class="font-monospace">$schema</span> will override</span>)
-						<span class="tooltip-icon">
-							ⓘ
-							<span class="tooltip-text">
-								<MarkdownSpan Content="@HelpContent.SchemaVersion"></MarkdownSpan>
-							</span>
-						</span>
-						<br />
-						<InputSelect @bind-Value="_options.DialectId" @bind-Value:after="SaveSettings" DisplayName="Spec version" class="form-control">
-							@foreach (var dialect in _dialects)
-							{
-								<option value="@dialect.Id!.OriginalString">@GetDescription(dialect)</option>
-							}
-						</InputSelect>
-					</label>
-					<label class="my-2">
-						Output format
-						<span class="tooltip-icon">
-							ⓘ
-							<span class="tooltip-text">
-								<MarkdownSpan Content="@HelpContent.SchemaOutputFormat"></MarkdownSpan>
-							</span>
-						</span>
-						<br />
-						<InputSelect @bind-Value="_options.OutputFormat" @bind-Value:after="SaveSettings" DisplayName="Output format" class="form-control">
-							@foreach (var format in Enum.GetValues(typeof(OutputFormat)))
-							{
-								<option value="@format">@format</option>
-							}
-						</InputSelect>
-					</label>
-                    <label class="my-2">
-                        Error message language
-                        <span class="tooltip-icon">
-                            ⓘ
-                            <span class="tooltip-text">
-                                Select the language for validation error messages.
-                            </span>
-                        </span>
-                        <br />
-                        <InputSelect @bind-Value="_options.CultureCode" @bind-Value:after="SaveSettings" DisplayName="Language" class="form-control">
-                            @foreach (var culture in _cultures)
-                            {
-                                <option value="@culture.Key">@culture.Value</option>
-                            }
-                        </InputSelect>
-                    </label>
-                    <label class="my-2">
-						<InputCheckbox @bind-Value="_options.IncludeDroppedAnnotations" @bind-Value:after="SaveSettings" DisplayName="Preserve dropped annotations" />
-						Preserve dropped annotations
-						<span class="tooltip-icon">
-							ⓘ
-							<span class="tooltip-text">
-								<MarkdownSpan Content="@HelpContent.SchemaDroppedAnnotations"></MarkdownSpan>
-							</span>
-						</span>
-					</label>
-					<label class="my-2">
-						<InputCheckbox @bind-Value="_options.AddAnnotationForUnknownKeywords" @bind-Value:after="SaveSettings" DisplayName="Unknown keywords annotation" />
-						Unknown keywords annotation
-						<span class="tooltip-icon">
-							ⓘ
-							<span class="tooltip-text">
-								<MarkdownSpan Content="@HelpContent.SchemaUnknownKeywordsAnnotation"></MarkdownSpan>
-							</span>
-						</span>
-					</label>
-					<label class="my-2">
-						<InputCheckbox @bind-Value="_options.ValidateFormat" @bind-Value:after="SaveSettings" DisplayName="Validate format" />
-						Validate <span class="font-monospace">format</span>
-						<span class="tooltip-icon">
-							ⓘ
-							<span class="tooltip-text">
-								<MarkdownSpan Content="@HelpContent.SchemaValidateFormat"></MarkdownSpan>
-							</span>
-						</span>
-					</label>
+					<div class="sidebar-tabs mt-2">
+						<button type="button" class="sidebar-tab @(_activeTab == SidebarTab.Options ? "active" : string.Empty)"
+								@onclick="() => _activeTab = SidebarTab.Options">Options</button>
+						<button type="button" class="sidebar-tab @(_activeTab == SidebarTab.Registry ? "active" : string.Empty)"
+								@onclick="() => _activeTab = SidebarTab.Registry">Schema Registry</button>
+					</div>
+					<div class="sidebar-tab-panels">
+						<div class="sidebar-tab-panel vstack @(_activeTab == SidebarTab.Options ? string.Empty : "inactive")">
+							<label class="my-2">
+								Spec Version (<span class="small"><span class="font-monospace">$schema</span> will override</span>)
+								<span class="tooltip-icon">
+									ⓘ
+									<span class="tooltip-text">
+										<MarkdownSpan Content="@HelpContent.SchemaVersion"></MarkdownSpan>
+									</span>
+								</span>
+								<br />
+								<InputSelect @bind-Value="_options.DialectId" @bind-Value:after="SaveSettings" DisplayName="Spec version" class="form-control">
+									@foreach (var dialect in _dialects)
+									{
+										<option value="@dialect.Id!.OriginalString">@GetDescription(dialect)</option>
+									}
+								</InputSelect>
+							</label>
+							<label class="my-2">
+								Output format
+								<span class="tooltip-icon">
+									ⓘ
+									<span class="tooltip-text">
+										<MarkdownSpan Content="@HelpContent.SchemaOutputFormat"></MarkdownSpan>
+									</span>
+								</span>
+								<br />
+								<InputSelect @bind-Value="_options.OutputFormat" @bind-Value:after="SaveSettings" DisplayName="Output format" class="form-control">
+									@foreach (var format in Enum.GetValues(typeof(OutputFormat)))
+									{
+										<option value="@format">@format</option>
+									}
+								</InputSelect>
+							</label>
+							<label class="my-2">
+								Error message language
+								<span class="tooltip-icon">
+									ⓘ
+									<span class="tooltip-text">
+										Select the language for validation error messages.
+									</span>
+								</span>
+								<br />
+								<InputSelect @bind-Value="_options.CultureCode" @bind-Value:after="SaveSettings" DisplayName="Language" class="form-control">
+									@foreach (var culture in _cultures)
+									{
+										<option value="@culture.Key">@culture.Value</option>
+									}
+								</InputSelect>
+							</label>
+							<label class="my-2">
+								<InputCheckbox @bind-Value="_options.IncludeDroppedAnnotations" @bind-Value:after="SaveSettings" DisplayName="Preserve dropped annotations" />
+								Preserve dropped annotations
+								<span class="tooltip-icon">
+									ⓘ
+									<span class="tooltip-text">
+										<MarkdownSpan Content="@HelpContent.SchemaDroppedAnnotations"></MarkdownSpan>
+									</span>
+								</span>
+							</label>
+							<label class="my-2">
+								<InputCheckbox @bind-Value="_options.AddAnnotationForUnknownKeywords" @bind-Value:after="SaveSettings" DisplayName="Unknown keywords annotation" />
+								Unknown keywords annotation
+								<span class="tooltip-icon">
+									ⓘ
+									<span class="tooltip-text">
+										<MarkdownSpan Content="@HelpContent.SchemaUnknownKeywordsAnnotation"></MarkdownSpan>
+									</span>
+								</span>
+							</label>
+							<label class="my-2">
+								<InputCheckbox @bind-Value="_options.ValidateFormat" @bind-Value:after="SaveSettings" DisplayName="Validate format" />
+								Validate <span class="font-monospace">format</span>
+								<span class="tooltip-icon">
+									ⓘ
+									<span class="tooltip-text">
+										<MarkdownSpan Content="@HelpContent.SchemaValidateFormat"></MarkdownSpan>
+									</span>
+								</span>
+							</label>
+						</div>
+						<div class="sidebar-tab-panel registry-panel @(_activeTab == SidebarTab.Registry ? string.Empty : "inactive")">
+							<div class="registry-list my-2">
+								@if (_registry.Count == 0)
+								{
+									<div class="registry-empty">No saved schemas</div>
+								}
+								@foreach (var id in _registry.Keys.Order(StringComparer.Ordinal))
+								{
+									<button type="button" class="registry-item @(id == EditorRegistryKey ? "selected" : string.Empty)"
+											title="@id" @onclick="() => LoadRegistryEntry(id)">@id</button>
+								}
+							</div>
+							<div class="hstack gap-2">
+								<button type="button" class="btn btn-primary" disabled="@(_editorSchemaId is null)" @onclick="SaveRegistryEntry">
+									@(EditorRegistryKey is null ? "Add" : "Save")
+								</button>
+								<button type="button" class="btn btn-secondary" disabled="@(EditorRegistryKey is null)" @onclick="DeleteRegistryEntry">
+									Delete
+								</button>
+							</div>
+						</div>
+					</div>
 				</div>
 				<button class="btn btn-primary mt-2" @onclick="Run">Run</button>
 			</EditForm>
@@ -178,6 +208,8 @@
 	</div>
 </div>
 
+<ConfirmDialog @ref="_confirmDialog" />
+
 @code {
     #pragma warning disable CS8618
     private StandaloneCodeEditor _schemaEditor;
@@ -185,6 +217,7 @@
     private StandaloneCodeEditor _instanceEditor;
     private string _instanceEditorLanguage;
     private StandaloneCodeEditor _outputEditor;
+    private ConfirmDialog _confirmDialog;
     private static bool _dialectsRegistered;
 
     private readonly SchemaOptionsModel _options = new();
@@ -192,12 +225,12 @@
     private readonly List<LibraryVersion> _libraries =
 	[
         LibraryVersion.GetFor<JsonSchema>(),
-		LibraryVersion.GetFor<DataKeyword>(),
+		LibraryVersion.GetFor<Bound>(),
 		LibraryVersion.GetFor<UniqueKeysKeyword>(),
 		LibraryVersion.GetFor<DiscriminatorKeyword>(),
 		LibraryVersion.GetFor<ISchemaRefiner>(),
-		LibraryVersion.GetFor<Bound>()
-    ];
+		LibraryVersion.GetFor<DataKeyword>()
+	];
 
     private readonly List<Dialect> _dialects =
     [
@@ -231,6 +264,11 @@
     private SchemaOperations _operation = SchemaOperations.Evaluate;
 	private bool _editorsInitialized;
 	private int _initializedEditorCount;
+	private SidebarTab _activeTab = SidebarTab.Options;
+	// Saved schema text, keyed by the schema's $id as written.
+	private Dictionary<string, string> _registry = [];
+	private Uri? _editorSchemaId;
+	private HttpClient? _assemblyClient;
 
 #pragma warning restore CS8618
 
@@ -240,6 +278,12 @@
         GenerateSchema,
 		GenerateData
     }
+
+	private enum SidebarTab
+	{
+		Options,
+		Registry
+	}
 
     private class SchemaOptionsModel
     {
@@ -349,6 +393,7 @@
 	{
 		ThemeService.OnThemeChanged += HandleThemeChanged;
 		await LoadSavedSettings();
+		await LoadSavedRegistry();
 		await base.OnInitializedAsync();
 	}
 
@@ -461,7 +506,10 @@
 		{
 			var text = await _schemaEditor.GetValue();
 			var schemaJson = YamlSerializer.Parse(text).Single().ToJsonElement();
-			schema = JsonSchema.Build(schemaJson, _options.ToBuildOptions());
+			var buildOptions = _options.ToBuildOptions();
+			buildOptions.DialectRegistry = new();
+			buildOptions.SchemaRegistry.Fetch = (uri, _) => BuildRegistryEntry(uri, buildOptions);
+			schema = JsonSchema.Build(schemaJson, buildOptions);
 		}
 		catch (Exception e)
 		{
@@ -663,7 +711,7 @@ namespace JsonEverythingTemp;
 
 
 			Console.WriteLine($"Generating schema for type '{type.Name}'");
-			JsonSchema schema = new JsonSchemaBuilder().FromType(type);
+			var schema = new JsonSchemaBuilder().FromType(type).Build(new BuildOptions { SchemaRegistry = new() });
 
 			await _instanceEditor.SetValue(JsonSerializer.Serialize(schema, new JsonSerializerOptions { WriteIndented = true }));
 			await SaveInstance();
@@ -702,11 +750,101 @@ namespace JsonEverythingTemp;
 	{
 		if (_operation != SchemaOperations.GenerateSchema)
 			_schemaEditorLanguage = await _schemaEditor.DetectLanguage(JsRuntime);
+
+		_editorSchemaId = ReadSchemaId(await _schemaEditor.GetValue());
 	}
 
 	private async Task LoadSavedSchema()
 	{
 		await DataManager.LoadEditorValue(_schemaEditor, "schema");
+	}
+
+	private string? EditorRegistryKey => _editorSchemaId is null ? null : FindRegistryKey(_editorSchemaId);
+
+	private static Uri? ReadSchemaId(string text)
+	{
+		try
+		{
+			var schemaJson = YamlSerializer.Parse(text).Single().ToJsonElement();
+			if (schemaJson.ValueKind != JsonValueKind.Object ||
+			    !schemaJson.TryGetProperty("$id", out var idJson) ||
+			    idJson.ValueKind != JsonValueKind.String ||
+			    !Uri.TryCreate(idJson.GetString(), UriKind.Absolute, out var id))
+				return null;
+
+			return id;
+		}
+		catch
+		{
+			return null;
+		}
+	}
+
+	private string? FindRegistryKey(Uri id) => _registry.Keys.FirstOrDefault(x => x == id.OriginalString);
+
+	private async Task LoadRegistryEntry(string key)
+	{
+		var text = await _schemaEditor.GetValue();
+		if (!string.IsNullOrWhiteSpace(text) && !_registry.ContainsValue(text) &&
+		    !await _confirmDialog.Show("Unsaved changes", "The schema editor has unsaved changes. Discard them and load the saved schema?", "Discard changes"))
+			return;
+
+		await _schemaEditor.SetValue(_registry[key]);
+		await SaveSchema();
+		await HandleSchemaChanged();
+	}
+
+	private async Task SaveRegistryEntry()
+	{
+		var text = await _schemaEditor.GetValue();
+		var id = ReadSchemaId(text);
+		if (id is null) return;
+
+		var existingKey = FindRegistryKey(id);
+		if (existingKey is not null)
+			_registry.Remove(existingKey);
+		_registry[id.OriginalString] = text;
+
+		_editorSchemaId = id;
+		await SaveRegistry();
+	}
+
+	private async Task DeleteRegistryEntry()
+	{
+		var key = EditorRegistryKey;
+		if (key is null) return;
+
+		_registry.Remove(key);
+		await SaveRegistry();
+	}
+
+	private JsonSchema? BuildRegistryEntry(Uri uri, BuildOptions buildOptions)
+	{
+		var key = FindRegistryKey(uri);
+		if (key is null) return null;
+
+		try
+		{
+			var schemaJson = YamlSerializer.Parse(_registry[key]).Single().ToJsonElement();
+			return JsonSchema.Build(schemaJson, buildOptions);
+		}
+		catch (Exception e)
+		{
+			throw new JsonSchemaException($"Saved schema '{key}' is invalid\n\n{e.Message}");
+		}
+	}
+
+	private async Task LoadSavedRegistry()
+	{
+		var registryText = await DataManager.Get("schema-registry");
+		if (registryText is null) return;
+
+		_registry = JsonSerializer.Deserialize<Dictionary<string, string>>(registryText) ?? [];
+	}
+
+	private async Task SaveRegistry()
+	{
+		await DataManager.Set("schema-registry", JsonSerializer.Serialize(_registry));
 	}
 
 	private async Task SaveInstance()
@@ -800,7 +938,7 @@ namespace JsonEverythingTemp;
 	{
 		var domain = AppDomain.CurrentDomain;
 		var refs = domain.GetAssemblies();
-		var client = new HttpClient 
+		_assemblyClient ??= new HttpClient 
 		{
 			BaseAddress = new Uri(NavigationManager.BaseUri)
 		};
@@ -820,7 +958,7 @@ namespace JsonEverythingTemp;
 				// Try to load from _framework folder
 				try
 				{
-					var httpStream = await client.GetStreamAsync($"_framework/{assemblyName}.dll");
+                    var httpStream = await _assemblyClient.GetStreamAsync($"_framework/{assemblyName}.dll");
 					
 					// HTTP streams are not seekable, but MetadataReference.CreateFromStream requires a seekable stream
 					// Copy to a MemoryStream which is seekable
