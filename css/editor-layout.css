@@ -1,0 +1,241 @@
+.schema-container {
+    display: flex;
+    height: 100vh;
+    width: 100%;
+    position: relative;
+    overflow: hidden;
+    box-sizing: border-box;
+}
+
+.sidebar {
+    width: 25%;
+    position: relative;
+    border: 1px solid #dee2e6;
+    border-radius: 4px;
+    margin: 1rem 0 1rem 1rem;
+    box-sizing: border-box;
+}
+
+.sidebar-content {
+    padding: 1rem;
+    height: 100%;
+    overflow-y: auto;
+}
+
+.resize-handle {
+    cursor: col-resize;
+    width: 1rem;
+    flex: 0 0 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    z-index: 10;
+    background: transparent;
+}
+
+.resize-handle::after {
+    content: "";
+    width: 2px;
+    height: 30px;
+    background-color: #dee2e6;
+    border-radius: 1px;
+    pointer-events: none;
+}
+
+.resize-handle:hover::after {
+    background-color: #0d6efd;
+}
+
+.main-content {
+    flex: 1;
+    height: 100%;
+    overflow: hidden;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.editor-grid {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 0%;
+    min-height: 0;
+    padding: 1rem 1rem 1rem 0;
+    box-sizing: border-box;
+}
+
+.top-editors-row {
+    display: flex;
+    flex-direction: row;
+    min-height: 0;
+}
+
+.fill-vertical {
+    flex: 1 1 0%;
+    min-height: 0;
+}
+
+.left-editor, .right-editor {
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 0;
+    display: flex;
+}
+
+.output-cell {
+    min-height: 0;
+    height: 50%;
+    grid-column: 1 / -1;
+}
+
+.editor-container {
+    position: relative;
+    height: 100%;
+    width: 100%;
+    border: 1px solid #dee2e6;
+    border-radius: 4px;
+}
+
+.resize-handle.horizontal {
+    width: 100%;
+    height: 1rem;
+    flex: 0 0 1rem;
+    cursor: row-resize;
+    justify-content: center;
+    align-items: center;
+}
+
+.resize-handle.horizontal::after {
+    content: "";
+    width: 30px;
+    height: 2px;
+    background-color: #dee2e6;
+    border-radius: 1px;
+    pointer-events: none;
+}
+
+.resize-handle.horizontal:hover::after {
+    background-color: #0d6efd;
+}
+
+.top-editors-row.full-height {
+    flex: 1;
+}
+
+.editor-grid.no-output-mode .resize-handle.horizontal,
+.editor-grid.no-output-mode .output-cell {
+    display: none;
+}
+
+.editor-grid.no-output-mode .top-editors-row {
+    flex: 1 1 0 !important;
+}
+
+.path-input-row {
+    margin-top: 1rem;
+    margin-left: 1px;
+    margin-right: 1rem;
+}
+
+.path-input-field.valid.modified,
+.path-input-field.invalid {
+    outline: none;
+}
+
+.path-input-field,
+.path-input-field:focus {
+    border-color: #dee2e6;
+    box-shadow: none;
+}
+
+.sidebar-tabs {
+    display: flex;
+    border-bottom: 1px solid rgba(127, 127, 127, 0.4);
+}
+
+.sidebar-tab {
+    flex: 1 1 0;
+    padding: 0.5rem;
+    border: none;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+    background: transparent;
+    color: inherit;
+    opacity: 0.7;
+}
+
+.sidebar-tab:hover {
+    background: rgba(127, 127, 127, 0.1);
+    opacity: 1;
+}
+
+.sidebar-tab.active {
+    border-bottom-color: #CCBCD9;
+    font-weight: 600;
+    opacity: 1;
+}
+
+html[data-bs-theme="light"] .sidebar-tab.active {
+    border-bottom-color: #6800B7;
+}
+
+/* Both panels sit in the same grid cell, so the cell is as tall as the taller panel. */
+.sidebar-tab-panels {
+    display: grid;
+}
+
+.sidebar-tab-panel {
+    grid-area: 1 / 1;
+}
+
+.sidebar-tab-panel.inactive {
+    visibility: hidden;
+}
+
+.registry-panel {
+    display: flex;
+    flex-direction: column;
+}
+
+/* A zero height keeps the list out of the cell's height calculation; flex-grow then fills the space the options panel sets. */
+.registry-list {
+    flex: 1 1 auto;
+    height: 0;
+    min-height: 0;
+    overflow: auto;
+    border: 1px solid rgba(127, 127, 127, 0.4);
+    border-radius: 4px;
+}
+
+.registry-empty {
+    padding: 0.375rem 0.75rem;
+    opacity: 0.7;
+}
+
+/* Items take the width of the longest $id so the selection highlight spans the scrolled width. */
+.registry-item {
+    display: block;
+    min-width: 100%;
+    width: max-content;
+    padding: 0.375rem 0.75rem;
+    border: none;
+    background: transparent;
+    color: inherit;
+    font-family: var(--bs-font-monospace);
+    font-size: 0.875rem;
+    text-align: left;
+    white-space: nowrap;
+}
+
+.registry-item:hover {
+    background: rgba(127, 127, 127, 0.2);
+}
+
+.registry-item.selected {
+    background: rgba(80, 10, 136, 0.5);
+}
+
+html[data-bs-theme="light"] .registry-item.selected {
+    background: rgba(80, 10, 136, 0.2);
+}
