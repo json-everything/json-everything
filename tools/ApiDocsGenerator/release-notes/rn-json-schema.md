@@ -4,11 +4,15 @@ title: JsonSchema.Net
 icon: fas fa-tag
 order: "09.01"
 ---
+# [9.7.3](https://github.com/json-everything/json-everything/pull/1098) {#release-schema-9.7.3}
+
+Reduced allocations and run time in the `date`, `time` and `date-time` format checks.
+
+[#1099](https://github.com/json-everything/json-everything/issues/1099) - The `time` format now rejects a fractional second that contains more than one `.`, such as `12:00:00.5.Z`, as RFC 3339 requires. Thanks to [@SimonCropp](https://github.com/SimonCropp) for the fix.
+
 # [9.7.2](https://github.com/json-everything/json-everything/pull/TBD) {#release-schema-9.7.2}
 
 General performance improvements.
-
-[#1099](https://github.com/json-everything/json-everything/issues/1099) - The `time` format now rejects a fractional second that contains more than one `.`, such as `12:00:00.5.Z`, as RFC 3339 requires. Thanks to [@SimonCropp](https://github.com/SimonCropp) for the fix.
 
 Important for custom keyword implementations: avoid saving evaluation path and error messages when output format is `Flag` since they won't be used.
 
