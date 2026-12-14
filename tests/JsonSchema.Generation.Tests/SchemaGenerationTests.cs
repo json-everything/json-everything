@@ -397,4 +397,35 @@ public class SchemaGenerationTests
 
 		AssertEqual(expected, actual);
 	}
+
+	private class NestedGenericProperties
+	{
+		public List<List<int>> First { get; set; }
+		public List<List<int>> Second { get; set; }
+	}
+
+	[Test]
+	public void NestedGenericDefinitionName_ContainsEachTypeArgumentOnce()
+	{
+		JsonSchema expected = new JsonSchemaBuilder()
+			.Schema(MetaSchemas.Draft202012Id)
+			.Type(SchemaValueType.Object)
+			.Properties(
+				("First", new JsonSchemaBuilder().Ref("#/$defs/listOfListOfInt32")),
+				("Second", new JsonSchemaBuilder().Ref("#/$defs/listOfListOfInt32"))
+			)
+			.Defs(
+				("listOfListOfInt32", new JsonSchemaBuilder()
+					.Type(SchemaValueType.Array)
+					.Items(new JsonSchemaBuilder()
+						.Type(SchemaValueType.Array)
+						.Items(new JsonSchemaBuilder().Type(SchemaValueType.Integer))
+					)
+				)
+			);
+
+		JsonSchema actual = new JsonSchemaBuilder().FromType<NestedGenericProperties>();
+
+		AssertEqual(expected, actual);
+	}
 }
