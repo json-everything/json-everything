@@ -8,8 +8,8 @@
     <DocumentationFile>JsonSchema.Net.Generation.xml</DocumentationFile>
 
     <GeneratePackageOnBuild>true</GeneratePackageOnBuild>
-    <Version>7.5.0</Version>
-    <FileVersion>7.5.0</FileVersion>
+    <Version>7.5.1</Version>
+    <FileVersion>7.5.1</FileVersion>
     <AssemblyVersion>7.0.0.0</AssemblyVersion>
     <Description>Extends JsonSchema.Net to provide schema generation functionality</Description>
     <PackageTags>json-schema validation schema json generation schema-generation</PackageTags>
