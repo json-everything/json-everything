@@ -447,8 +447,8 @@ public class SchemaGenerationTests
 	{
 		public GenericOuter<int>.Inner First { get; set; }
 		public GenericOuter<int>.Inner Second { get; set; }
-		public GenericOuter<int>.GenericInner<string> Third { get; set; }
-		public GenericOuter<int>.GenericInner<string> Fourth { get; set; }
+		public GenericOuter<int>.GenericInner<bool> Third { get; set; }
+		public GenericOuter<int>.GenericInner<bool> Fourth { get; set; }
 	}
 
 	[Test]
@@ -460,8 +460,8 @@ public class SchemaGenerationTests
 			.Properties(
 				("First", new JsonSchemaBuilder().Ref("#/$defs/innerInGenericOuterOfInt32InSchemaGenerationTests")),
 				("Second", new JsonSchemaBuilder().Ref("#/$defs/innerInGenericOuterOfInt32InSchemaGenerationTests")),
-				("Third", new JsonSchemaBuilder().Ref("#/$defs/genericInnerOfStringInGenericOuterOfInt32InSchemaGenerationTests")),
-				("Fourth", new JsonSchemaBuilder().Ref("#/$defs/genericInnerOfStringInGenericOuterOfInt32InSchemaGenerationTests"))
+				("Third", new JsonSchemaBuilder().Ref("#/$defs/genericInnerOfBooleanInGenericOuterOfInt32InSchemaGenerationTests")),
+				("Fourth", new JsonSchemaBuilder().Ref("#/$defs/genericInnerOfBooleanInGenericOuterOfInt32InSchemaGenerationTests"))
 			)
 			.Defs(
 				("innerInGenericOuterOfInt32InSchemaGenerationTests", new JsonSchemaBuilder()
@@ -470,11 +470,11 @@ public class SchemaGenerationTests
 						("Value", new JsonSchemaBuilder().Type(SchemaValueType.Integer))
 					)
 				),
-				("genericInnerOfStringInGenericOuterOfInt32InSchemaGenerationTests", new JsonSchemaBuilder()
+				("genericInnerOfBooleanInGenericOuterOfInt32InSchemaGenerationTests", new JsonSchemaBuilder()
 					.Type(SchemaValueType.Object)
 					.Properties(
 						("OuterValue", new JsonSchemaBuilder().Type(SchemaValueType.Integer)),
-						("InnerValue", new JsonSchemaBuilder().Type(SchemaValueType.String))
+						("InnerValue", new JsonSchemaBuilder().Type(SchemaValueType.Boolean))
 					)
 				)
 			);
