@@ -20,7 +20,6 @@
 	  <PackageReference Include="Microsoft.Bcl.Memory" Version="11.0.0" /> <!-- Just here until IndexRange updates its dependency -->
     <PackageReference Include="PolySharp" Version="1.17.1" PrivateAssets="all" />
     <PackageReference Include="IndexRange" Version="1.1.1" PrivateAssests="All" />
-    <PackageReference Include="Microsoft.SourceLink.GitHub" Version="11.0.100" PrivateAssets="All" />
   </ItemGroup>
 
   <ItemGroup>
