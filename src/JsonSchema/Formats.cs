@@ -724,6 +724,57 @@ public static partial class Formats
 		return TryParseRfc3339FullDate(dateString);
 	}
 
+	private static bool TryParseDigits(string s, int start, int length, out int value)
+	{
+		value = 0;
+		for (var i = start; i < start + length; i++)
+		{
+			var ch = s[i];
+			if (ch < '0' || ch > '9') return false;
+			value = value * 10 + (ch - '0');
+		}
+		return true;
+	}
+
+	// Parses HH:MM:SS[.fraction] in s[start..end]. Only the fraction up to the next '.' is checked.
+	private static bool TryParseTimeOfDay(string s, int start, int end, out int hour, out int minute, out int second)
+	{
+		hour = 0;
+		minute = 0;
+		second = 0;
+		if (end - start < 8 || s[start + 2] != ':' || s[start + 5] != ':') return false;
+		if (!TryParseDigits(s, start, 2, out hour)) return false;
+		if (!TryParseDigits(s, start + 3, 2, out minute)) return false;
+		if (!TryParseDigits(s, start + 6, 2, out second)) return false;
+
+		var fractionStart = start + 8;
+		if (fractionStart == end) return true;
+		if (s[fractionStart] != '.') return false;
+
+		fractionStart++;
+		var fractionEnd = s.IndexOf('.', fractionStart, end - fractionStart);
+		if (fractionEnd < 0) fractionEnd = end;
+		if (fractionEnd == fractionStart) return false;
+		for (var i = fractionStart; i < fractionEnd; i++)
+		{
+			if (s[i] < '0' || s[i] > '9') return false;
+		}
+
+		return true;
+	}
+
+	// Parses ±HH:MM in s[start..end].
+	private static bool TryParseOffset(string s, int start, int end, out char sign, out int hour, out int minute)
+	{
+		sign = s[start];
+		hour = 0;
+		minute = 0;
+		if (sign != '+' && sign != '-') return false;
+		if (end - start != 6 || s[start + 3] != ':') return false;
+		if (!TryParseDigits(s, start + 1, 2, out hour)) return false;
+		return TryParseDigits(s, start + 4, 2, out minute);
+	}
+
 	private static bool IsAsciiDigits(string s)
 	{
 		foreach (var ch in s)
@@ -763,14 +814,9 @@ public static partial class Formats
 		if (datePart.Length != 10) return false;
 		if (datePart[4] != '-' || datePart[7] != '-') return false;
 
-		var yearPart = datePart[..4];
-		var monthPart = datePart.Substring(5, 2);
-		var dayPart = datePart.Substring(8, 2);
-
-		if (!IsAsciiDigits(yearPart) || !IsAsciiDigits(monthPart) || !IsAsciiDigits(dayPart)) return false;
-		if (!int.TryParse(yearPart, NumberStyles.None, CultureInfo.InvariantCulture, out var year)) return false;
-		if (!int.TryParse(monthPart, NumberStyles.None, CultureInfo.InvariantCulture, out var month)) return false;
-		if (!int.TryParse(dayPart, NumberStyles.None, CultureInfo.InvariantCulture, out var day)) return false;
+		if (!TryParseDigits(datePart, 0, 4, out var year)) return false;
+		if (!TryParseDigits(datePart, 5, 2, out var month)) return false;
+		if (!TryParseDigits(datePart, 8, 2, out var day)) return false;
 
 		if (month < 1 || month > 12) return false;
 		var daysInMonth = GetDaysInMonthProlepticGregorian(year, month);
@@ -794,38 +840,22 @@ public static partial class Formats
 		    timeString.IndexOf('+') < 0 && timeString.IndexOf('-') < 0)
 			return false;
 
-		// Parse the time and offset parts
-		string timePart;
-		string offsetPart;
-
-		if (timeString.EndsWith("Z", StringComparison.OrdinalIgnoreCase))
+		// Find where the offset starts
+		var isZulu = timeString.EndsWith("Z", StringComparison.OrdinalIgnoreCase);
+		int offsetIndex;
+		if (isZulu)
 		{
-			timePart = timeString[..^1];
-			offsetPart = timeString[^1..];
+			offsetIndex = timeString.Length - 1;
 		}
 		else
 		{
 			var lastPlus = timeString.LastIndexOf('+');
 			var lastMinus = timeString.LastIndexOf('-');
-			var offsetIndex = Math.Max(lastPlus, lastMinus);
+			offsetIndex = Math.Max(lastPlus, lastMinus);
 			if (offsetIndex <= 0) return false;
-
-			timePart = timeString[..offsetIndex];
-			offsetPart = timeString[offsetIndex..];
 		}
 
-		// Parse time HH:MM:SS[.fraction]
-		var fracSplit = timePart.Split('.');
-		var hms = fracSplit[0].Split(':');
-		if (hms.Length != 3) return false;
-
-		// Each component must be exactly 2 digits
-		if (hms[0].Length != 2 || hms[1].Length != 2 || hms[2].Length != 2) return false;
-		if (!IsAsciiDigits(hms[0]) || !IsAsciiDigits(hms[1]) || !IsAsciiDigits(hms[2])) return false;
-
-		if (!int.TryParse(hms[0], NumberStyles.None, CultureInfo.InvariantCulture, out var hour)) return false;
-		if (!int.TryParse(hms[1], NumberStyles.None, CultureInfo.InvariantCulture, out var minute)) return false;
-		if (!int.TryParse(hms[2], NumberStyles.None, CultureInfo.InvariantCulture, out var second)) return false;
+		if (!TryParseTimeOfDay(timeString, 0, offsetIndex, out var hour, out var minute, out var second)) return false;
 
 		if (hour < 0 || hour > 23) return false;
 		if (minute < 0 || minute > 59) return false;
@@ -837,33 +867,14 @@ public static partial class Formats
 			if (second < 0 || second > 59) return false;
 		}
 
-		// Validate fraction if present
-		if (fracSplit.Length > 1)
-		{
-			var frac = fracSplit[1];
-			if (frac.Length == 0) return false;
-			if (!IsAsciiDigits(frac)) return false;
-		}
-
 		// Validate offset
-		if (offsetPart.Equals("Z", StringComparison.Ordinal) || offsetPart.Equals("z", StringComparison.Ordinal))
+		if (isZulu)
 		{
 			if (isLeapSecond && !(hour == 23 && minute == 59)) return false;
 		}
 		else
 		{
-			var sign = offsetPart[0];
-			if (sign != '+' && sign != '-') return false;
-			
-			var off = offsetPart[1..].Split(':');
-			if (off.Length != 2) return false;
-			
-			// Each offset component must be exactly 2 digits
-			if (off[0].Length != 2 || off[1].Length != 2) return false;
-			if (!IsAsciiDigits(off[0]) || !IsAsciiDigits(off[1])) return false;
-			
-			if (!int.TryParse(off[0], NumberStyles.None, CultureInfo.InvariantCulture, out var offHour)) return false;
-			if (!int.TryParse(off[1], NumberStyles.None, CultureInfo.InvariantCulture, out var offMinute)) return false;
+			if (!TryParseOffset(timeString, offsetIndex, timeString.Length, out var sign, out var offHour, out var offMinute)) return false;
 			if (offHour < 0 || offHour > 23) return false;
 			if (offMinute < 0 || offMinute > 59) return false;
 
@@ -923,18 +934,12 @@ public static partial class Formats
 
 		// Extract groups: 2=date, 3=separator, 4=time, 5=offset
 		var datePart = match.Groups[2].Value; // YYYY-MM-DD
-		var timePart = match.Groups[4].Value; // HH:MM:SS[.fraction]
-		var offsetPart = match.Groups[5].Value; // Z or ±HH:MM
+		var timeGroup = match.Groups[4]; // HH:MM:SS[.fraction]
+		var offsetGroup = match.Groups[5]; // Z or ±HH:MM
 
 		if (!TryParseRfc3339FullDate(datePart)) return false;
 
-		var fracSplit = timePart.Split('.');
-		var hms = fracSplit[0].Split(':');
-		if (hms.Length != 3) return false;
-		if (!IsAsciiDigits(hms[0]) || !IsAsciiDigits(hms[1]) || !IsAsciiDigits(hms[2])) return false;
-		if (!int.TryParse(hms[0], NumberStyles.None, CultureInfo.InvariantCulture, out var hour)) return false;
-		if (!int.TryParse(hms[1], NumberStyles.None, CultureInfo.InvariantCulture, out var minute)) return false;
-		if (!int.TryParse(hms[2], NumberStyles.None, CultureInfo.InvariantCulture, out var second)) return false;
+		if (!TryParseTimeOfDay(dateString, timeGroup.Index, timeGroup.Index + timeGroup.Length, out var hour, out var minute, out var second)) return false;
 		if (hour < 0 || hour > 23) return false;
 		if (minute < 0 || minute > 59) return false;
 		// RFC3339 allows leap second 60 only at 23:59:60 UTC.
@@ -946,29 +951,15 @@ public static partial class Formats
 			if (second < 0 || second > 59) return false;
 		}
 
-		if (fracSplit.Length > 1)
-		{
-			var frac = fracSplit[1];
-			if (frac.Length == 0) return false;
-			if (!IsAsciiDigits(frac)) return false;
-		}
-
 		// Offset validation
-		if (offsetPart.Equals("Z", StringComparison.Ordinal) || offsetPart.Equals("z", StringComparison.Ordinal))
+		if (offsetGroup.Length == 1)
 		{
 			// Zulu time; for leap second, must be 23:59
 			if (isLeapSecond && !(hour == 23 && minute == 59)) return false;
 		}
 		else
 		{
-			// ±HH:MM
-			var sign = offsetPart[0];
-			if (sign != '+' && sign != '-') return false;
-			var off = offsetPart[1..].Split(':');
-			if (off.Length != 2) return false;
-			if (!IsAsciiDigits(off[0]) || !IsAsciiDigits(off[1])) return false;
-			if (!int.TryParse(off[0], NumberStyles.None, CultureInfo.InvariantCulture, out var offHour)) return false;
-			if (!int.TryParse(off[1], NumberStyles.None, CultureInfo.InvariantCulture, out var offMinute)) return false;
+			if (!TryParseOffset(dateString, offsetGroup.Index, offsetGroup.Index + offsetGroup.Length, out var sign, out var offHour, out var offMinute)) return false;
 			if (offHour < 0 || offHour > 23) return false;
 			if (offMinute < 0 || offMinute > 59) return false;
 
