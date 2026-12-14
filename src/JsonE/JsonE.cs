@@ -121,7 +121,7 @@ public static class JsonE
 		if (value.Length <= 2) return value;
 
 		var interpolated = value;
-		var starts = Enumerable.Range(0, value.Length - 2 + 1).Where(index => "${".Equals(value.Substring(index, 2)));
+		var starts = Enumerable.Range(0, value.Length - 2 + 1).Where(_ => value.AsSpan(_, 2).SequenceEqual("${"));
 
 		var source = value.AsSpan();
 		foreach (var start in starts)

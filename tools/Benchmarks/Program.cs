@@ -26,6 +26,12 @@ class Program
 			runner.JsonSchemaNetEvaluateOnly(1000);
 		}
 #else
+		if (args.Length > 0)
+		{
+			BenchmarkSwitcher.FromAssembly(typeof(Program).Assembly).Run(args);
+			return;
+		}
+
 		var summary = BenchmarkRunner.Run<SingleSchemaRunner>();
 #endif
 	}
