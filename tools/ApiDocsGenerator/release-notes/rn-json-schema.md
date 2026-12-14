@@ -8,6 +8,8 @@ order: "09.01"
 
 General performance improvements.
 
+[#1099](https://github.com/json-everything/json-everything/issues/1099) - The `time` format now rejects a fractional second that contains more than one `.`, such as `12:00:00.5.Z`, as RFC 3339 requires. Thanks to [@SimonCropp](https://github.com/SimonCropp) for the fix.
+
 Important for custom keyword implementations: avoid saving evaluation path and error messages when output format is `Flag` since they won't be used.
 
 # [9.7.1](https://github.com/json-everything/json-everything/pull/1080) {#release-schema-9.7.1}

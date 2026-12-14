@@ -125,6 +125,25 @@ public class FormatTests
 		Assert.That(results.IsValid, Is.EqualTo(isValid));
 	}
 
+	[TestCase("\"12:00:00.5+01:00\"", true)]
+	[TestCase("\"12:00:00.5Z\"", true)]
+	[TestCase("\"12:00:00.5.x+01:00\"", false)]
+	[TestCase("\"12:00:00.5.Z\"", false)]
+	[TestCase("\"12:00:00.5.6Z\"", false)]
+	public void TimeFractionAllowsOnlyOneDot(string jsonText, bool isValid)
+	{
+		var json = JsonDocument.Parse(jsonText).RootElement;
+		JsonSchema schema = new JsonSchemaBuilder()
+			.Format(Formats.Time);
+
+		var results = schema.Evaluate(json, new EvaluationOptions
+		{
+			RequireFormatValidation = true
+		});
+
+		Assert.That(results.IsValid, Is.EqualTo(isValid));
+	}
+
 	// Regression tests for RFC 3986 syntactic-only URI validation (issue #1043)
 	// file://../../path has authority=".." (valid reg-name) and path="/../path" — syntactically valid
 	[TestCase("\"file://../../oblx-service-template\"", true)]
