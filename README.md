@@ -82,6 +82,28 @@ Otherwise, it's open to consideration for this project.
 </tbody>
 </table>
 
+## Release notes
+
+Each library's release notes live in [tools/ApiDocsGenerator/release-notes](tools/ApiDocsGenerator/release-notes):
+
+- [JsonSchema.Net](tools/ApiDocsGenerator/release-notes/rn-json-schema.md)
+- [JsonSchema.Net.Api](tools/ApiDocsGenerator/release-notes/rn-json-schema-api.md)
+- [JsonSchema.Net.ArrayExt](tools/ApiDocsGenerator/release-notes/rn-json-schema-array-ext.md)
+- [JsonSchema.Net.CodeGeneration](tools/ApiDocsGenerator/release-notes/rn-json-schema-codegeneration.md)
+- [JsonSchema.Net.Data](tools/ApiDocsGenerator/release-notes/rn-json-schema-data.md)
+- [JsonSchema.Net.DataGeneration](tools/ApiDocsGenerator/release-notes/rn-json-schema-datageneration.md)
+- [JsonSchema.Net.Generation](tools/ApiDocsGenerator/release-notes/rn-json-schema-generation.md)
+- [JsonSchema.Net.Generation.DataAnnotations](tools/ApiDocsGenerator/release-notes/rn-json-schema-generation-dataannotations.md)
+- [JsonSchema.Net.OpenApi](tools/ApiDocsGenerator/release-notes/rn-json-schema-openapi.md)
+- [JsonSchema.Net.UniqueKeys](tools/ApiDocsGenerator/release-notes/rn-json-schema-unique-keys.md)
+- [JsonPath.Net](tools/ApiDocsGenerator/release-notes/rn-json-path.md)
+- [JsonPatch.Net](tools/ApiDocsGenerator/release-notes/rn-json-patch.md)
+- [JsonPointer.Net](tools/ApiDocsGenerator/release-notes/rn-json-pointer.md)
+- [JsonLogic](tools/ApiDocsGenerator/release-notes/rn-json-logic.md)
+- [JsonE.Net](tools/ApiDocsGenerator/release-notes/rn-json-e.md)
+- [Json.More.Net](tools/ApiDocsGenerator/release-notes/rn-json-more.md)
+- [Yaml2JsonNode](tools/ApiDocsGenerator/release-notes/rn-yaml.md)
+
 ## What's in the box?
 
 There are actually multiple boxes.  Each piece of functionality has been broken out into its own library, so you can pick and choose the one(s) that you need.
