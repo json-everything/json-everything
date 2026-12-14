@@ -3,7 +3,6 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
-using System.Text;
 using System.Text.Json.Nodes;
 using Humanizer;
 using Json.More;
@@ -80,28 +79,31 @@ public static class TypeExtensions
 	{
 		if (_keywordedTypes.TryGetValue(type, out var keyword)) return keyword;
 
-		var name = type.Name;
-		if (!type.IsGenericType)
-		{
-			if (type is { IsNested: true, IsGenericParameter: false })
-				name = $"{type.DeclaringType!.CSharpName()}.{name}";
-			return name;
-		}
+		if (type.IsNullableValueType()) return $"{CSharpName(type.GetGenericArguments()[0])}?";
 
-		if (type.GetGenericTypeDefinition() == typeof(Nullable<>)) return $"{CSharpName(type.GetGenericArguments()[0])}?";
+		return CSharpName(type, type.GetGenericArguments());
+	}
 
-		var sb = new StringBuilder();
-		sb.Append(name[..name.IndexOf('`')]);
-		sb.Append('<');
-		sb.Append(string.Join(", ", type.GetGenericArguments()
-			.Select(CSharpName)));
-		sb.Append('>');
-		name = sb.ToString();
+	private static string CSharpName(Type type, Type[] arguments)
+	{
+		var declaringType = type.IsGenericParameter ? null : type.DeclaringType;
+		var declaringArgumentCount = declaringType?.GetGenericArguments().Length ?? 0;
+		var name = RemoveArity(type.Name);
+		if (arguments.Length > declaringArgumentCount)
+			name += $"<{string.Join(", ", arguments.Skip(declaringArgumentCount).Select(x => x.CSharpName()))}>";
 
-		if (type.IsNested)
-			name = $"{type.DeclaringType!.CSharpName()}.{name}";
+		if (declaringType is not null)
+			name = $"{CSharpName(declaringType, arguments.Take(declaringArgumentCount).ToArray())}.{name}";
 
 		return name;
+	}
+
+	private static string RemoveArity(string name)
+	{
+		var arityIndex = name.IndexOf('`');
+		if (arityIndex == -1) return name;
+
+		return name[..arityIndex];
 	}
 
 	/// <summary>
@@ -150,25 +152,18 @@ public static class TypeExtensions
 		return GetFriendlyTypeName(type);
 	}
 
-	private static string GetFriendlyTypeName(Type type)
+	private static string GetFriendlyTypeName(Type type) => GetFriendlyTypeName(type, type.GetGenericArguments());
+
+	private static string GetFriendlyTypeName(Type type, Type[] arguments)
 	{
-		var name = type.Name;
-		if (!type.IsGenericType)
-		{
-			if (type is { IsNested: true, IsGenericParameter: false })
-				name = $"{name} in {GetName(type.DeclaringType!)}";
-			return name;
-		}
+		var declaringType = type.IsGenericParameter ? null : type.DeclaringType;
+		var declaringArgumentCount = declaringType?.GetGenericArguments().Length ?? 0;
+		var name = RemoveArity(type.Name);
+		if (arguments.Length > declaringArgumentCount)
+			name += $" of {string.Join(" and ", arguments.Skip(declaringArgumentCount).Select(x => GetFriendlyTypeName(x)))}";
 
-		var sb = new StringBuilder();
-		sb.Append(name[..name.IndexOf('`')]);
-		sb.Append(" of ");
-		sb.Append(string.Join(" and ", type.GetGenericArguments()
-			.Select(GetFriendlyTypeName)));
-		name = sb.ToString();
-
-		if (type.IsNested)
-			name = $"{name} in {GetName(type.DeclaringType!)}";
+		if (declaringType is not null)
+			name += $" in {GetFriendlyTypeName(declaringType, arguments.Take(declaringArgumentCount).ToArray())}";
 
 		return name;
 	}
