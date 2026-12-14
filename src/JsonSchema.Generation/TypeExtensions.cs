@@ -76,11 +76,10 @@ public static class TypeExtensions
 		_keywordedTypes.ContainsKey(type) ||
 		type.IsSubclassOf(typeof(JsonNode));
 
-	internal static string CSharpName(this Type type, StringBuilder? sb = null)
+	internal static string CSharpName(this Type type)
 	{
 		if (_keywordedTypes.TryGetValue(type, out var keyword)) return keyword;
 
-		sb ??= new StringBuilder();
 		var name = type.Name;
 		if (!type.IsGenericType)
 		{
@@ -91,10 +90,11 @@ public static class TypeExtensions
 
 		if (type.GetGenericTypeDefinition() == typeof(Nullable<>)) return $"{CSharpName(type.GetGenericArguments()[0])}?";
 
+		var sb = new StringBuilder();
 		sb.Append(name[..name.IndexOf('`')]);
 		sb.Append('<');
 		sb.Append(string.Join(", ", type.GetGenericArguments()
-			.Select(x => CSharpName(x, sb))));
+			.Select(CSharpName)));
 		sb.Append('>');
 		name = sb.ToString();
 
@@ -150,9 +150,8 @@ public static class TypeExtensions
 		return GetFriendlyTypeName(type);
 	}
 
-	private static string GetFriendlyTypeName(Type type, StringBuilder? sb = null)
+	private static string GetFriendlyTypeName(Type type)
 	{
-		sb ??= new StringBuilder();
 		var name = type.Name;
 		if (!type.IsGenericType)
 		{
@@ -161,10 +160,11 @@ public static class TypeExtensions
 			return name;
 		}
 
+		var sb = new StringBuilder();
 		sb.Append(name[..name.IndexOf('`')]);
 		sb.Append(" of ");
 		sb.Append(string.Join(" and ", type.GetGenericArguments()
-			.Select(x => GetFriendlyTypeName(x, sb))));
+			.Select(GetFriendlyTypeName)));
 		name = sb.ToString();
 
 		if (type.IsNested)
