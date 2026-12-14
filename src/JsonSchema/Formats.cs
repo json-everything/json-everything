@@ -736,7 +736,7 @@ public static partial class Formats
 		return true;
 	}
 
-	// Parses HH:MM:SS[.fraction] in s[start..end]. Only the fraction up to the next '.' is checked.
+	// Parses HH:MM:SS[.fraction] in s[start..end].
 	private static bool TryParseTimeOfDay(string s, int start, int end, out int hour, out int minute, out int second)
 	{
 		hour = 0;
@@ -752,10 +752,8 @@ public static partial class Formats
 		if (s[fractionStart] != '.') return false;
 
 		fractionStart++;
-		var fractionEnd = s.IndexOf('.', fractionStart, end - fractionStart);
-		if (fractionEnd < 0) fractionEnd = end;
-		if (fractionEnd == fractionStart) return false;
-		for (var i = fractionStart; i < fractionEnd; i++)
+		if (fractionStart == end) return false;
+		for (var i = fractionStart; i < end; i++)
 		{
 			if (s[i] < '0' || s[i] > '9') return false;
 		}
