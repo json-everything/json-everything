@@ -4,6 +4,10 @@ title: JsonE.Net
 icon: fas fa-tag
 order: "09.12"
 ---
+# [3.1.1](https://github.com/json-everything/json-everything/pull/1098) {#release-e-3.1.1}
+
+Reduced allocations in string interpolation.
+
 # [3.1.0](https://github.com/json-everything/json-everything/pull/1077) {#release-e-3.1.0}
 
 Add .Net 11.0 support.
