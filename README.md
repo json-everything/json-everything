@@ -82,28 +82,6 @@ Otherwise, it's open to consideration for this project.
 </tbody>
 </table>
 
-## Release notes
-
-Each library's release notes live in [tools/ApiDocsGenerator/release-notes](tools/ApiDocsGenerator/release-notes):
-
-- [JsonSchema.Net](tools/ApiDocsGenerator/release-notes/rn-json-schema.md)
-- [JsonSchema.Net.Api](tools/ApiDocsGenerator/release-notes/rn-json-schema-api.md)
-- [JsonSchema.Net.ArrayExt](tools/ApiDocsGenerator/release-notes/rn-json-schema-array-ext.md)
-- [JsonSchema.Net.CodeGeneration](tools/ApiDocsGenerator/release-notes/rn-json-schema-codegeneration.md)
-- [JsonSchema.Net.Data](tools/ApiDocsGenerator/release-notes/rn-json-schema-data.md)
-- [JsonSchema.Net.DataGeneration](tools/ApiDocsGenerator/release-notes/rn-json-schema-datageneration.md)
-- [JsonSchema.Net.Generation](tools/ApiDocsGenerator/release-notes/rn-json-schema-generation.md)
-- [JsonSchema.Net.Generation.DataAnnotations](tools/ApiDocsGenerator/release-notes/rn-json-schema-generation-dataannotations.md)
-- [JsonSchema.Net.OpenApi](tools/ApiDocsGenerator/release-notes/rn-json-schema-openapi.md)
-- [JsonSchema.Net.UniqueKeys](tools/ApiDocsGenerator/release-notes/rn-json-schema-unique-keys.md)
-- [JsonPath.Net](tools/ApiDocsGenerator/release-notes/rn-json-path.md)
-- [JsonPatch.Net](tools/ApiDocsGenerator/release-notes/rn-json-patch.md)
-- [JsonPointer.Net](tools/ApiDocsGenerator/release-notes/rn-json-pointer.md)
-- [JsonLogic](tools/ApiDocsGenerator/release-notes/rn-json-logic.md)
-- [JsonE.Net](tools/ApiDocsGenerator/release-notes/rn-json-e.md)
-- [Json.More.Net](tools/ApiDocsGenerator/release-notes/rn-json-more.md)
-- [Yaml2JsonNode](tools/ApiDocsGenerator/release-notes/rn-yaml.md)
-
 ## What's in the box?
 
 There are actually multiple boxes.  Each piece of functionality has been broken out into its own library, so you can pick and choose the one(s) that you need.
@@ -114,64 +92,64 @@ All libraries are built to .Net Standard 2.0 and .Net 8, 9, and 10.
 <tbody>
 <tr>
 <td>JsonSchema.Net<br><a href="https://www.nuget.org/packages/JsonSchema.Net/"><img alt="NuGet version" src="https://img.shields.io/nuget/vpre/JsonSchema.Net.svg?svg=true"></img><img alt="NuGet version" src="https://img.shields.io/nuget/dt/JsonSchema.Net.svg?svg=true"></img></a></td>
-<td><a href="https://json-schema.org">JSON Schema</a>, drafts 6 and higher</td>
+<td><a href="https://json-schema.org">JSON Schema</a>, drafts 6 and higher (<a href="tools/ApiDocsGenerator/release-notes/rn-json-schema.md">Release Notes</a>)</td>
 </tr>
 <tr>
 <td>JsonSchema.Net.Generation<br><a href="https://www.nuget.org/packages/JsonSchema.Net.Generation/"><img alt="NuGet version" src="https://img.shields.io/nuget/vpre/JsonSchema.Net.Generation.svg?svg=true"></img><img alt="NuGet version" src="https://img.shields.io/nuget/dt/JsonSchema.Net.Generation.svg?svg=true"></img></a></td>
-<td>Generation of schemas from .Net types</td>
+<td>Generation of schemas from .Net types (<a href="tools/ApiDocsGenerator/release-notes/rn-json-schema-generation.md">Release Notes</a>)</td>
 </tr>
 <tr>
 <td>JsonSchema.Net.Api<br><a href="https://www.nuget.org/packages/JsonSchema.Net.Api/"><img alt="NuGet version" src="https://img.shields.io/nuget/vpre/JsonSchema.Net.Api.svg?svg=true"></img><img alt="NuGet version" src="https://img.shields.io/nuget/dt/JsonSchema.Net.Api.svg?svg=true"></img></a></td>
-<td>JSON Schema validation for ASP.Net APIs</td>
+<td>JSON Schema validation for ASP.Net APIs (<a href="tools/ApiDocsGenerator/release-notes/rn-json-schema-api.md">Release Notes</a>)</td>
 </tr>
 <tr>
 <tr>
 <td>JsonSchema.Net.Generation.DataAnnotations<br><a href="https://www.nuget.org/packages/JsonSchema.Net.Generation.DataAnnotations/"><img alt="NuGet version" src="https://img.shields.io/nuget/vpre/JsonSchema.Net.Generation.DataAnnotations.svg?svg=true"></img><img alt="NuGet version" src="https://img.shields.io/nuget/dt/JsonSchema.Net.Generation.DataAnnotations.svg?svg=true"></img></a></td>
-<td>Schema generation support for <em>System.ComponentModel.DataAnnotations</em>.</td>
+<td>Schema generation support for <em>System.ComponentModel.DataAnnotations</em> (<a href="tools/ApiDocsGenerator/release-notes/rn-json-schema-generation-dataannotations.md">Release Notes</a>)</td>
 </tr>
 <tr>
 <td>JsonSchema.Net.DataGeneration<br><a href="https://www.nuget.org/packages/JsonSchema.Net.DataGeneration/"><img alt="NuGet version" src="https://img.shields.io/nuget/vpre/JsonSchema.Net.DataGeneration.svg?svg=true"></img><img alt="NuGet version" src="https://img.shields.io/nuget/dt/JsonSchema.Net.DataGeneration.svg?svg=true"></img></a></td>
-<td>Random instance data generation (powered by <a href="https://github.com/bchavez/Bogus">Bogus</a>)</td>
+<td>Random instance data generation, powered by <a href="https://github.com/bchavez/Bogus">Bogus</a> (<a href="tools/ApiDocsGenerator/release-notes/rn-json-schema-datageneration.md">Release Notes</a>)</td>
 </tr>
 <tr>
 <td>JsonSchema.Net.Data<br><a href="https://www.nuget.org/packages/JsonSchema.Net.Data/"><img alt="NuGet version" src="https://img.shields.io/nuget/vpre/JsonSchema.Net.Data.svg?svg=true"></img><img alt="NuGet version" src="https://img.shields.io/nuget/dt/JsonSchema.Net.Data.svg?svg=true"></img></a></td>
-<td>A vocabulary for accessing instance and external data</td>
+<td>A vocabulary for accessing instance and external data (<a href="tools/ApiDocsGenerator/release-notes/rn-json-schema-data.md">Release Notes</a>)</td>
 </tr>
 <tr>
 <td>JsonSchema.Net.ArrayExt<br><a href="https://www.nuget.org/packages/JsonSchema.Net.ArrayExt/"><img alt="NuGet version" src="https://img.shields.io/nuget/vpre/JsonSchema.Net.ArrayExt.svg?svg=true"></img><img alt="NuGet version" src="https://img.shields.io/nuget/dt/JsonSchema.Net.ArrayExt.svg?svg=true"></img></a></td>
-<td>A vocabulary for extending array validation</td>
+<td>A vocabulary for extending array validation (<a href="tools/ApiDocsGenerator/release-notes/rn-json-schema-array-ext.md">Release Notes</a>)</td>
 </tr>
 <tr>
 <td>JsonSchema.Net.OpenApi<br><a href="https://www.nuget.org/packages/JsonSchema.Net.OpenApi/"><img alt="NuGet version" src="https://img.shields.io/nuget/vpre/JsonSchema.Net.OpenApi.svg?svg=true"></img><img alt="NuGet version" src="https://img.shields.io/nuget/dt/JsonSchema.Net.OpenApi.svg?svg=true"></img></a></td>
-<td><a href="https://www.openapis.org/">OpenApi 3.1</a> vocabulary extension (used by <a href="https://github.com/gregsdennis/Graeae">Graeae</a>)</td>
+<td><a href="https://www.openapis.org/">OpenApi 3.1</a> vocabulary extension (<a href="tools/ApiDocsGenerator/release-notes/rn-json-schema-openapi.md">Release Notes</a>)</td>
 </tr>
 <tr>
 <td>JsonPath.Net<br><a href="https://www.nuget.org/packages/JsonPath.Net/"><img alt="NuGet version" src="https://img.shields.io/nuget/vpre/JsonPath.Net.svg?svg=true"></img><img alt="NuGet version" src="https://img.shields.io/nuget/dt/JsonPath.Net.svg?svg=true"></img></a></td>
-<td>JSON Path (<a href="https://tools.ietf.org/html/rfc9535">RFC 9535</a>)</td>
+<td>JSON Path <a href="https://tools.ietf.org/html/rfc9535">RFC 9535</a> (<a href="tools/ApiDocsGenerator/release-notes/rn-json-path.md">Release Notes</a>)</td>
 </tr>
 <tr>
 <td>JsonPatch.Net<br><a href="https://www.nuget.org/packages/JsonPatch.Net/"><img alt="NuGet version" src="https://img.shields.io/nuget/vpre/JsonPatch.Net.svg?svg=true"></img><img alt="NuGet version" src="https://img.shields.io/nuget/dt/JsonPatch.Net.svg?svg=true"></img></a></td>
-<td>JSON Patch (<a href="https://tools.ietf.org/html/rfc6902">RFC 6902</a>)</td>
+<td>JSON Patch <a href="https://tools.ietf.org/html/rfc6902">RFC 6902</a> (<a href="tools/ApiDocsGenerator/release-notes/rn-json-patch.md">Release Notes</a>)</td>
 </tr>
 <tr>
 <td>JsonPointer.Net<br><a href="https://www.nuget.org/packages/JsonPointer.Net/"><img alt="NuGet version" src="https://img.shields.io/nuget/vpre/JsonPointer.Net.svg?svg=true"></img><img alt="NuGet version" src="https://img.shields.io/nuget/dt/JsonPointer.Net.svg?svg=true"></img></a></td>
-<td>JSON Pointer (<a href="https://tools.ietf.org/html/rfc6901">RFC 6901</a>) and Relative JSON Pointer (<a href="https://tools.ietf.org/id/draft-handrews-relative-json-pointer-00.html">Specification</a>)</td>
+<td>JSON Pointer <a href="https://tools.ietf.org/html/rfc6901">RFC 6901</a> and <a href="https://tools.ietf.org/id/draft-handrews-relative-json-pointer-00.html">Relative JSON Pointer</a> (<a href="tools/ApiDocsGenerator/release-notes/rn-json-pointer.md">Release Notes</a>)</td>
 </tr>
 <tr>
 <td>JsonLogic<br><a href="https://www.nuget.org/packages/JsonLogic/"><img alt="NuGet version" src="https://img.shields.io/nuget/vpre/JsonLogic.svg?svg=true"></img><img alt="NuGet version" src="https://img.shields.io/nuget/dt/JsonLogic.svg?svg=true"></img></a></td>
-<td>JsonLogic (<a href="https://jsonlogic.com">Website</a>)</td>
+<td><a href="https://jsonlogic.com">JsonLogic</a> (<a href="tools/ApiDocsGenerator/release-notes/rn-json-logic.md">Release Notes</a>)</td>
 </tr>
 <tr>
 <td>JsonE.Net<br><a href="https://www.nuget.org/packages/JsonE.Net/"><img alt="NuGet version" src="https://img.shields.io/nuget/vpre/JsonE.Net.svg?svg=true"></img><img alt="NuGet version" src="https://img.shields.io/nuget/dt/JsonE.Net.svg?svg=true"></img></a></td>
-<td>JSON-e (<a href="https://json-e.js.org/">Website</a>)</td>
+<td><a href="https://json-e.js.org/">JSON-e</a> (<a href="tools/ApiDocsGenerator/release-notes/rn-json-e.md">Release Notes</a>)</td>
 </tr>
 <tr>
 <td>Json.More.Net<br><a href="https://www.nuget.org/packages/Json.More.Net/"><img alt="NuGet version" src="https://img.shields.io/nuget/vpre/Json.More.Net.svg?svg=true"></img><img alt="NuGet version" src="https://img.shields.io/nuget/dt/Json.More.Net.svg?svg=true"></img></a></td>
-<td>General-use extensions that probably should have been included in <em>System.Text.Json[.Nodes]</em> but weren't</td>
+<td>General-use extensions that probably should have been included in <em>System.Text.Json[.Nodes]</em> but weren't (<a href="tools/ApiDocsGenerator/release-notes/rn-json-more.md">Release Notes</a>)</td>
 </tr>
 <tr>
 <td>Yaml2JsonNode<br><a href="https://www.nuget.org/packages/Yaml2JsonNode/"><img alt="NuGet version" src="https://img.shields.io/nuget/vpre/Yaml2JsonNode.svg?svg=true"></img><img alt="NuGet version" src="https://img.shields.io/nuget/dt/Yaml2JsonNode.svg?svg=true"></img></a></td>
-<td>Conversions between the YAML document model in <a href="https://github.com/aaubry/YamlDotNet">YamlDotNet</a> and <code>JsonNode</code> (both directions).</td>
+<td>Conversions between the YAML document model in <a href="https://github.com/aaubry/YamlDotNet">YamlDotNet</a> and <code>JsonNode</code> (<a href="tools/ApiDocsGenerator/release-notes/rn-yaml.md">Release Notes</a>)</td>
 </tr>
 </tbody>
 </table>
@@ -203,7 +181,7 @@ These packages have also been a part of this suite but are no longer supported.
 <tbody>
 <tr>
 <td>JsonSchema.Net.CodeGeneration<br><a href="https://www.nuget.org/packages/JsonSchema.Net.CodeGeneration/"><img alt="NuGet version" src="https://img.shields.io/nuget/vpre/JsonSchema.Net.CodeGeneration.svg?svg=true"></img><img alt="NuGet version" src="https://img.shields.io/nuget/dt/JsonSchema.Net.CodeGeneration.svg?svg=true"></img></a></td>
-<td>Generation of C# code from schemas</td>
+<td>Generation of C# code from schemas (<a href="tools/ApiDocsGenerator/release-notes/rn-json-schema-codegeneration.md">Release Notes</a>)</td>
 <td>Deprecated in favor of <a href="https://github.com/corvus-dotnet/Corvus.JsonSchema">Corvus.JsonSchema</a></td>
 </tr>
 </tbody>
