@@ -4,6 +4,16 @@ title: JsonSchema.Net.Generation
 icon: fas fa-tag
 order: "09.05"
 ---
+# [7.5.2](https://github.com/json-everything/json-everything/pull/1102) {#release-schemagen-7.5.2}
+
+Generating a schema for a type nested in a generic type, such as `Outer<int>.Inner`, no longer throws `ArgumentOutOfRangeException`.  Its `$defs` name includes the outer type's arguments, as in `innerInOuterOfInt32`.
+
+Fixed `$defs` names for generic types nested in generic types.  The name gave every type argument to the nested type and named the outer type by its type parameter, so `Outer<int>.Inner<string>` was named `innerOfInt32AndStringInOuterOfT`.  It is now named `innerOfStringInOuterOfInt32`, which changes the `$defs` key and every `$ref` that points to it.
+
+# [7.5.1](https://github.com/json-everything/json-everything/pull/1101) {#release-schemagen-7.5.1}
+
+Fixed `$defs` names for generic types whose type arguments are themselves generic.  The name repeated the type arguments, so `List<List<int>>` was named `listOfListOfInt32ListOfListOfInt32`.  It is now named `listOfListOfInt32`, which changes the `$defs` key and every `$ref` that points to it.
+
 # [7.5.0](https://github.com/json-everything/json-everything/pull/1077) {#release-schemagen-7.5.0}
 
 Add .Net 11.0 support.
