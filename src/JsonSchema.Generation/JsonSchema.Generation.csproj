@@ -23,7 +23,6 @@
   <ItemGroup>
     <PackageReference Include="Humanizer.Core" Version="3.0.10" />
     <PackageReference Include="PolySharp" Version="1.17.1" PrivateAssets="all" />
-    <PackageReference Include="Microsoft.SourceLink.GitHub" Version="11.0.100" PrivateAssets="All" />
   </ItemGroup>
 
   <ItemGroup Condition="'$(TargetFramework)'=='net8.0'">
