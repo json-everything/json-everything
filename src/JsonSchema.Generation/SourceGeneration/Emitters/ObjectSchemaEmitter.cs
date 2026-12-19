@@ -46,9 +46,9 @@ internal class ObjectSchemaEmitter : ISchemaEmitter
 				
 				PropertySchemaEmitter.EmitPropertySchema(sb, prop, indent + "\t", context);
 				
-				sb.Append(")");
+				sb.Append(')');
 				if (i < propertiesToEmit.Count - 1)
-					sb.Append(",");
+					sb.Append(',');
 				sb.AppendLine();
 			}
 
@@ -76,7 +76,7 @@ internal class ObjectSchemaEmitter : ISchemaEmitter
 					sb.Append(", ");
 				sb.Append($"\"{CodeEmitterHelpers.EscapeString(unconditionallyRequiredProps[i].SchemaName)}\"");
 			}
-			sb.Append(")");
+			sb.Append(')');
 		}
 
 		ConditionalSchemaEmitter.EmitConditionals(sb, type, indent, context);

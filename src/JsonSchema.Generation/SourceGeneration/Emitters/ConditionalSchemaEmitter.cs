@@ -34,7 +34,7 @@ internal static class ConditionalSchemaEmitter
 				EmitThenClause(sb, conditional, type, indent + "\t", context);
 				
 				if (i < conditionalsWithConsequences.Count - 1)
-					sb.Append(",");
+					sb.Append(',');
 			}
 			
 			sb.AppendLine();
@@ -62,10 +62,10 @@ internal static class ConditionalSchemaEmitter
 				var triggerGroup = triggerGroups[i];
 				sb.Append($"{indent}\t\t(\"{CodeEmitterHelpers.EscapeString(triggerGroup.Key)}\", ");
 				EmitTriggerSchema(sb, triggerGroup.ToList());
-				sb.Append(")");
+				sb.Append(')');
 				
 				if (i < triggerGroups.Count - 1)
-					sb.Append(",");
+					sb.Append(',');
 				sb.AppendLine();
 			}
 			
@@ -79,7 +79,7 @@ internal static class ConditionalSchemaEmitter
 					sb.Append(", ");
 				sb.Append($"\"{CodeEmitterHelpers.EscapeString(triggerGroups[i].Key)}\"");
 			}
-			sb.Append(")");
+			sb.Append(')');
 		}
 
 		sb.AppendLine();
@@ -185,10 +185,10 @@ internal static class ConditionalSchemaEmitter
 					}
 				}
 
-				sb.Append(")");
+				sb.Append(')');
 
 				if (i < propertiesWithAttributes.Count - 1)
-					sb.Append(",");
+					sb.Append(',');
 				sb.AppendLine();
 			}
 
@@ -211,7 +211,7 @@ internal static class ConditionalSchemaEmitter
 				sb.Append($"\"{CodeEmitterHelpers.EscapeString(requiredProps[i].PropertySchemaName)}\"");
 			}
 			
-			sb.Append(")");
+			sb.Append(')');
 		}
 
 		sb.AppendLine();
