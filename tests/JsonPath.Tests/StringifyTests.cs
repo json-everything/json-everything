@@ -54,4 +54,21 @@ public class StringifyTests
 
 		AssertStringify(pathText, data, _options);
 	}
+
+	[TestCase("$[?match(@, 'a.*')]", "[\"abc\", \"xyz\", \"ab\"]")]
+	[TestCase("$[?search(@, 'b')]", "[\"abc\", \"xyz\", \"ab\"]")]
+	[TestCase("$[?!match(@, 'a.*')]", "[\"abc\", \"xyz\", \"ab\"]")]
+	[TestCase("$[?length(@) == 2]", "[\"abc\", \"xyz\", \"ab\"]")]
+	[TestCase("$[?count(@.*) == 1]", "[[1], [1, 2], [3]]")]
+	public void SegmentWithFunctionCall(string pathText, string dataText)
+	{
+		var data = JsonNode.Parse(dataText);
+		var path = JsonPath.Parse(pathText);
+
+		var segmentText = path.Segments[^1].ToString();
+
+		var original = path.Evaluate(data).Matches.Select(x => x.Value);
+		var reparsed = JsonPath.Parse("$" + segmentText).Evaluate(data).Matches.Select(x => x.Value);
+		Assert.That(reparsed.Select(x => x.AsJsonString()), Is.EqualTo(original.Select(x => x.AsJsonString())));
+	}
 }
