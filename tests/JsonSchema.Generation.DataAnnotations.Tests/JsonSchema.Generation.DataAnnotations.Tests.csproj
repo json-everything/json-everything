@@ -4,7 +4,7 @@
 		<RootNamespace>Json.Schema.Generation.DataAnnotations.Tests</RootNamespace>
 		<NoWarn>IDE1006,CS8618,CS1591</NoWarn>
 		<JsonSerializerIsReflectionEnabledByDefault Condition="$([MSBuild]::IsTargetFrameworkCompatible('$(TargetFramework)', 'net7.0'))">false</JsonSerializerIsReflectionEnabledByDefault>
-		<DocumentationFile>JsonSchema.Net.Generation.DataAnnotations.Tests.xml</DocumentationFile>
+		<GenerateDocumentationFile>true</GenerateDocumentationFile>
 	</PropertyGroup>
 
   <ItemGroup Condition=" '$(TargetFramework)' == 'net481' ">

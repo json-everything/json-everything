@@ -3,7 +3,7 @@
 	<PropertyGroup>
 		<RootNamespace>Json.Schema.Generation.Tests</RootNamespace>
     <JsonSerializerIsReflectionEnabledByDefault>false</JsonSerializerIsReflectionEnabledByDefault>
-    <DocumentationFile>JsonSchema.Net.Generation.Tests.xml</DocumentationFile>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <NoWarn>IDE1006,CS8618,CS1591</NoWarn>
   </PropertyGroup>
 
