@@ -5,7 +5,6 @@
     <NoWarn>IDE0290</NoWarn>
     <RootNamespace>Json.Schema.ArrayExt</RootNamespace>
     <AssemblyName>JsonSchema.Net.ArrayExt</AssemblyName>
-    <DocumentationFile>JsonSchema.Net.ArrayExt.xml</DocumentationFile>
 
     <GeneratePackageOnBuild>true</GeneratePackageOnBuild>
     <Version>4.1.0</Version>
