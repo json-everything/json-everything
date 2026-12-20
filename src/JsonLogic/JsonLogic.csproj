@@ -5,7 +5,6 @@
     <NoWarn>CS1570;CS8618</NoWarn>
     <RootNamespace>Json.Logic</RootNamespace>
     <AssemblyName>JsonLogic</AssemblyName>
-    <DocumentationFile>JsonLogic.xml</DocumentationFile>
 
     <GeneratePackageOnBuild>true</GeneratePackageOnBuild>
     <Version>7.0.0</Version>

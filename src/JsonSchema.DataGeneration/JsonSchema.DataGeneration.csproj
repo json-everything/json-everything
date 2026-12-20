@@ -5,7 +5,6 @@
     <NoWarn>IDE0290</NoWarn>
     <RootNamespace>Json.Schema.DataGeneration</RootNamespace>
     <AssemblyName>JsonSchema.Net.DataGeneration</AssemblyName>
-    <DocumentationFile>JsonSchema.Net.DataGeneration.xml</DocumentationFile>
 
     <GeneratePackageOnBuild>true</GeneratePackageOnBuild>
     <Version>3.3.0</Version>

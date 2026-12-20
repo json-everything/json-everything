@@ -5,7 +5,6 @@
     <NoWarn>IDE0290</NoWarn>
     <RootNamespace>Json.Schema.Data</RootNamespace>
     <AssemblyName>JsonSchema.Net.Data</AssemblyName>
-    <DocumentationFile>JsonSchema.Net.Data.xml</DocumentationFile>
 
     <GeneratePackageOnBuild>true</GeneratePackageOnBuild>
     <Version>9.1.0</Version>

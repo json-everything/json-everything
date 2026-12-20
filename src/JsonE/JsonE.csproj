@@ -5,7 +5,6 @@
     <NoWarn>CS1570,IDE0290</NoWarn>
     <RootNamespace>Json.JsonE</RootNamespace>
     <AssemblyName>JsonE.Net</AssemblyName>
-    <DocumentationFile>JsonE.Net.xml</DocumentationFile>
 
     <GeneratePackageOnBuild>true</GeneratePackageOnBuild>
     <Version>3.1.1</Version>
