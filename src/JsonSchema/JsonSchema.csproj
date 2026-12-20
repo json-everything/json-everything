@@ -7,7 +7,6 @@
     <NoWarn>IDE0290,CA2255</NoWarn>
     <RootNamespace>Json.Schema</RootNamespace>
     <AssemblyName>JsonSchema.Net</AssemblyName>
-    <DocumentationFile>JsonSchema.Net.xml</DocumentationFile>
 
     <IncludeBuildOutput>false</IncludeBuildOutput>
     <!-- The base package and the language packs each assemble their own contents below. -->
