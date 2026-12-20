@@ -463,7 +463,7 @@ public class ClientTests
 			);
 
 		var options = new SchemaGeneratorConfiguration();
-		options.RegisterXmlCommentFile<Issue767_PropertyLevelComments>("JsonSchema.Net.Generation.Tests.xml");
+		options.RegisterXmlCommentFile<Issue767_PropertyLevelComments>("JsonSchema.Generation.Tests.xml");
 		JsonSchema schema = new JsonSchemaBuilder().FromType<Issue767_PropertyLevelComments>(options);
 
 		AssertEqual(expected, schema);
@@ -564,7 +564,7 @@ public class ClientTests
 			);
 
 		var config = new SchemaGeneratorConfiguration();
-		config.RegisterXmlCommentFile<Pizza>("JsonSchema.Net.Generation.Tests.xml");
+		config.RegisterXmlCommentFile<Pizza>("JsonSchema.Generation.Tests.xml");
 
 		JsonSchema schema = new JsonSchemaBuilder().FromType<Pizza>(config);
 
