@@ -59,7 +59,7 @@ internal class FunctionValueExpressionNode : LeafValueExpressionNode
 
 	public override string ToString()
 	{
-		return $"{Function.Name}({string.Join(",", (IEnumerable<ValueExpressionNode>)_parameters)})";
+		return $"{Function.Name}({string.Join(",", (IEnumerable<ExpressionNode>)_parameters)})";
 	}
 
 	public override bool Equals(object? obj)
