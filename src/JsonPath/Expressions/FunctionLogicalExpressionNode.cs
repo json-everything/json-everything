@@ -58,7 +58,7 @@ internal class FunctionLogicalExpressionNode : LogicalExpressionNode
 
 	public override string ToString()
 	{
-		return $"{Function.Name}({string.Join(",", Parameters)})";
+		return $"{Function.Name}({string.Join(",", (IEnumerable<ExpressionNode>)Parameters)})";
 	}
 
 	public override bool Equals(object? obj)
