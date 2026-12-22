@@ -41,7 +41,7 @@ internal class NumberSchemaEmitter : ISchemaEmitter
 				else
 					sb.Append($"{indent}\t\t.Type(SchemaValueType.Number)");
 			}
-			sb.Append(",");
+			sb.Append(',');
 			sb.AppendLine();
 			
 			sb.Append($"{indent}\tnew JsonSchemaBuilder()");

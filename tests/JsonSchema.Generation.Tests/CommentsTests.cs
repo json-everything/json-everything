@@ -29,7 +29,7 @@ public class CommentsTests
 	public void TypeCommentsAreAdded()
 	{
 		var config = new SchemaGeneratorConfiguration();
-		config.RegisterXmlCommentFile<TypeCommentedModel>("JsonSchema.Net.Generation.Tests.xml");
+		config.RegisterXmlCommentFile<TypeCommentedModel>("JsonSchema.Generation.Tests.xml");
 
 		var builder = new JsonSchemaBuilder();
 		builder.FromType<TypeCommentedModel>(config);
@@ -70,7 +70,7 @@ public class CommentsTests
 	public void MemberCommentsAreAdded()
 	{
 		var config = new SchemaGeneratorConfiguration();
-		config.RegisterXmlCommentFile<MemberCommentedModel>("JsonSchema.Net.Generation.Tests.xml");
+		config.RegisterXmlCommentFile<MemberCommentedModel>("JsonSchema.Generation.Tests.xml");
 
 		var builder = new JsonSchemaBuilder();
 		builder.FromType<MemberCommentedModel>(config);
@@ -109,7 +109,7 @@ public class CommentsTests
 	public void MemberCommentOverridesTypeComment()
 	{
 		var config = new SchemaGeneratorConfiguration();
-		config.RegisterXmlCommentFile<TypeAndMemberCommentedModel>("JsonSchema.Net.Generation.Tests.xml");
+		config.RegisterXmlCommentFile<TypeAndMemberCommentedModel>("JsonSchema.Generation.Tests.xml");
 
 		var builder = new JsonSchemaBuilder();
 		builder.FromType<TypeAndMemberCommentedModel>(config);
@@ -187,7 +187,7 @@ public class CommentsTests
 			);
 
 		var config = new SchemaGeneratorConfiguration();
-		config.RegisterXmlCommentFile<TypeAndSingleMemberCommentedModel>("JsonSchema.Net.Generation.Tests.xml");
+		config.RegisterXmlCommentFile<TypeAndSingleMemberCommentedModel>("JsonSchema.Generation.Tests.xml");
 
 		JsonSchema schema = new JsonSchemaBuilder().FromType<TypeAndSingleMemberCommentedModel>(config);
 

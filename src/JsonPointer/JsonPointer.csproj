@@ -5,7 +5,6 @@
     <NoWarn>IDE0290</NoWarn>
     <RootNamespace>Json.Pointer</RootNamespace>
     <AssemblyName>JsonPointer.Net</AssemblyName>
-    <DocumentationFile>JsonPointer.Net.xml</DocumentationFile>
 
     <GeneratePackageOnBuild>true</GeneratePackageOnBuild>
     <PackageId>JsonPointer.Net</PackageId>
@@ -27,7 +26,6 @@
 
   <ItemGroup>
     <PackageReference Include="PolySharp" Version="1.17.1" PrivateAssets="all" />
-    <PackageReference Include="Microsoft.SourceLink.GitHub" Version="11.0.100" PrivateAssets="All" />
   </ItemGroup>
 
   <ItemGroup>

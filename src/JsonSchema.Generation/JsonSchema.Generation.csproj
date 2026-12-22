@@ -5,11 +5,10 @@
     <NoWarn>IDE0290,IL2062,IL2067,IL2072,IL2075,IL2087</NoWarn>
     <RootNamespace>Json.Schema.Generation</RootNamespace>
     <AssemblyName>JsonSchema.Net.Generation</AssemblyName>
-    <DocumentationFile>JsonSchema.Net.Generation.xml</DocumentationFile>
 
     <GeneratePackageOnBuild>true</GeneratePackageOnBuild>
-    <Version>7.5.0</Version>
-    <FileVersion>7.5.0</FileVersion>
+    <Version>7.5.1</Version>
+    <FileVersion>7.5.1</FileVersion>
     <AssemblyVersion>7.0.0.0</AssemblyVersion>
     <Description>Extends JsonSchema.Net to provide schema generation functionality</Description>
     <PackageTags>json-schema validation schema json generation schema-generation</PackageTags>
@@ -23,7 +22,6 @@
   <ItemGroup>
     <PackageReference Include="Humanizer.Core" Version="3.0.10" />
     <PackageReference Include="PolySharp" Version="1.17.1" PrivateAssets="all" />
-    <PackageReference Include="Microsoft.SourceLink.GitHub" Version="11.0.100" PrivateAssets="All" />
   </ItemGroup>
 
   <ItemGroup Condition="'$(TargetFramework)'=='net8.0'">

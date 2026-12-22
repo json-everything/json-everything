@@ -3,7 +3,6 @@
   <PropertyGroup>
     <TargetFrameworks>netstandard2.0;net8.0;net9.0;net10.0;net11.0</TargetFrameworks>
     <NoWarn>CS1570,IDE0290</NoWarn>
-    <DocumentationFile>Json.More.xml</DocumentationFile>
 
     <GeneratePackageOnBuild>true</GeneratePackageOnBuild>
     <PackageId>Json.More.Net</PackageId>
@@ -22,7 +21,6 @@
 
   <ItemGroup>
     <PackageReference Include="PolySharp" Version="1.17.1" PrivateAssets="all" />
-  	<PackageReference Include="Microsoft.SourceLink.GitHub" Version="11.0.100" PrivateAssets="All" />
   </ItemGroup>
 
   <ItemGroup>

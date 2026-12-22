@@ -76,32 +76,52 @@ public static class TypeExtensions
 		_keywordedTypes.ContainsKey(type) ||
 		type.IsSubclassOf(typeof(JsonNode));
 
-	internal static string CSharpName(this Type type, StringBuilder? sb = null)
+	internal static string CSharpName(this Type type)
 	{
-		if (_keywordedTypes.TryGetValue(type, out var keyword)) return keyword;
+		var sb = new StringBuilder();
+		AppendCSharpName(type, sb);
+		return sb.ToString();
+	}
 
-		sb ??= new StringBuilder();
+	private static void AppendCSharpName(Type type, StringBuilder sb)
+	{
+		if (_keywordedTypes.TryGetValue(type, out var keyword))
+		{
+			sb.Append(keyword);
+			return;
+		}
+
+		if (type.IsNullableValueType())
+		{
+			AppendCSharpName(type.GetGenericArguments()[0], sb);
+			sb.Append('?');
+			return;
+		}
+
+		if (type is { IsNested: true, IsGenericParameter: false })
+		{
+			AppendCSharpName(type.DeclaringType!, sb);
+			sb.Append('.');
+		}
+
 		var name = type.Name;
 		if (!type.IsGenericType)
 		{
-			if (type is { IsNested: true, IsGenericParameter: false })
-				name = $"{type.DeclaringType!.CSharpName()}.{name}";
-			return name;
+			sb.Append(name);
+			return;
 		}
-
-		if (type.GetGenericTypeDefinition() == typeof(Nullable<>)) return $"{CSharpName(type.GetGenericArguments()[0])}?";
 
 		sb.Append(name[..name.IndexOf('`')]);
 		sb.Append('<');
-		sb.Append(string.Join(", ", type.GetGenericArguments()
-			.Select(x => CSharpName(x, sb))));
+		var arguments = type.GetGenericArguments();
+		for (var i = 0; i < arguments.Length; i++)
+		{
+			if (i != 0)
+				sb.Append(", ");
+			AppendCSharpName(arguments[i], sb);
+		}
+
 		sb.Append('>');
-		name = sb.ToString();
-
-		if (type.IsNested)
-			name = $"{type.DeclaringType!.CSharpName()}.{name}";
-
-		return name;
 	}
 
 	/// <summary>
@@ -150,27 +170,36 @@ public static class TypeExtensions
 		return GetFriendlyTypeName(type);
 	}
 
-	private static string GetFriendlyTypeName(Type type, StringBuilder? sb = null)
+	private static string GetFriendlyTypeName(Type type)
 	{
-		sb ??= new StringBuilder();
+		var sb = new StringBuilder();
+		AppendFriendlyTypeName(type, sb);
+		return sb.ToString();
+	}
+
+	private static void AppendFriendlyTypeName(Type type, StringBuilder sb)
+	{
 		var name = type.Name;
 		if (!type.IsGenericType)
 		{
+			sb.Append(name);
 			if (type is { IsNested: true, IsGenericParameter: false })
-				name = $"{name} in {GetName(type.DeclaringType!)}";
-			return name;
+				sb.Append(" in ").Append(GetName(type.DeclaringType!));
+			return;
 		}
 
 		sb.Append(name[..name.IndexOf('`')]);
 		sb.Append(" of ");
-		sb.Append(string.Join(" and ", type.GetGenericArguments()
-			.Select(x => GetFriendlyTypeName(x, sb))));
-		name = sb.ToString();
+		var arguments = type.GetGenericArguments();
+		for (var i = 0; i < arguments.Length; i++)
+		{
+			if (i != 0)
+				sb.Append(" and ");
+			AppendFriendlyTypeName(arguments[i], sb);
+		}
 
 		if (type.IsNested)
-			name = $"{name} in {GetName(type.DeclaringType!)}";
-
-		return name;
+			sb.Append(" in ").Append(GetName(type.DeclaringType!));
 	}
 
 	internal static bool IsMarkedAsNullable(this MemberInfo member)

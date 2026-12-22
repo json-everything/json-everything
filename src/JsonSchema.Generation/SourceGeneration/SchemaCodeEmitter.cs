@@ -88,7 +88,7 @@ internal static class SchemaCodeEmitter
 				if (itemAttributes is { Count: > 0 })
 					EmitAttributes(sb, itemAttributes, indent + "\t");
 
-				sb.Append(")");
+				sb.Append(')');
 			}
 
 			return;
@@ -865,7 +865,7 @@ internal static class SchemaCodeEmitter
 				if (found)
 					sb.Append(FormatCustomApplyParameterValue(param, value));
 				else
-					sb.Append("0");
+					sb.Append('0');
 
 				first = false;
 			}
