@@ -78,9 +78,9 @@ public class MissingSomeRule : Rule, IRule
 			})
 			.ToList();
 
-		var missing = paths.Where(p => p.Value == null)
+		var missing = paths.Where(p => p.Value == null || p.Value.IsEquivalentTo(string.Empty))
 			.Select(k => (JsonNode?)k.Path);
-		var found = paths.Count(p => p.Value != null);
+		var found = paths.Count(p => p.Value != null && !p.Value.IsEquivalentTo(string.Empty));
 
 		if (found < requiredCount)
 			return missing.ToJsonArray();
@@ -113,9 +113,9 @@ public class MissingSomeRule : Rule, IRule
 			})
 			.ToArray();
 
-		var missing = paths.Where(p => p.Value == null)
+		var missing = paths.Where(p => p.Value == null || p.Value.IsEquivalentTo(string.Empty))
 			.Select(k => k.Path);
-		var found = paths.Count(p => p.Value != null);
+		var found = paths.Count(p => p.Value != null && !p.Value.IsEquivalentTo(string.Empty));
 
 		if (found < requiredCount)
 			return missing.ToJsonArray();
