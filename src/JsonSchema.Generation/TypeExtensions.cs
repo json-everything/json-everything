@@ -98,30 +98,39 @@ public static class TypeExtensions
 			return;
 		}
 
-		if (type is { IsNested: true, IsGenericParameter: false })
+		AppendCSharpName(type, type.GetGenericArguments(), sb);
+	}
+
+	private static void AppendCSharpName(Type type, Type[] arguments, StringBuilder sb)
+	{
+		var declaringType = type.IsGenericParameter ? null : type.DeclaringType;
+		var declaringArgumentCount = declaringType?.GetGenericArguments().Length ?? 0;
+		if (declaringType is not null)
 		{
-			AppendCSharpName(type.DeclaringType!, sb);
+			AppendCSharpName(declaringType, arguments.Take(declaringArgumentCount).ToArray(), sb);
 			sb.Append('.');
 		}
 
-		var name = type.Name;
-		if (!type.IsGenericType)
-		{
-			sb.Append(name);
-			return;
-		}
+		sb.Append(RemoveArity(type.Name));
+		if (arguments.Length <= declaringArgumentCount) return;
 
-		sb.Append(name[..name.IndexOf('`')]);
 		sb.Append('<');
-		var arguments = type.GetGenericArguments();
-		for (var i = 0; i < arguments.Length; i++)
+		for (var i = declaringArgumentCount; i < arguments.Length; i++)
 		{
-			if (i != 0)
+			if (i != declaringArgumentCount)
 				sb.Append(", ");
 			AppendCSharpName(arguments[i], sb);
 		}
 
 		sb.Append('>');
+	}
+
+	private static string RemoveArity(string name)
+	{
+		var arityIndex = name.IndexOf('`');
+		if (arityIndex == -1) return name;
+
+		return name[..arityIndex];
 	}
 
 	/// <summary>
@@ -173,33 +182,31 @@ public static class TypeExtensions
 	private static string GetFriendlyTypeName(Type type)
 	{
 		var sb = new StringBuilder();
-		AppendFriendlyTypeName(type, sb);
+		AppendFriendlyTypeName(type, type.GetGenericArguments(), sb);
 		return sb.ToString();
 	}
 
-	private static void AppendFriendlyTypeName(Type type, StringBuilder sb)
+	private static void AppendFriendlyTypeName(Type type, Type[] arguments, StringBuilder sb)
 	{
-		var name = type.Name;
-		if (!type.IsGenericType)
+		var declaringType = type.IsGenericParameter ? null : type.DeclaringType;
+		var declaringArgumentCount = declaringType?.GetGenericArguments().Length ?? 0;
+		sb.Append(RemoveArity(type.Name));
+		if (arguments.Length > declaringArgumentCount)
 		{
-			sb.Append(name);
-			if (type is { IsNested: true, IsGenericParameter: false })
-				sb.Append(" in ").Append(GetName(type.DeclaringType!));
-			return;
+			sb.Append(" of ");
+			for (var i = declaringArgumentCount; i < arguments.Length; i++)
+			{
+				if (i != declaringArgumentCount)
+					sb.Append(" and ");
+				var argument = arguments[i];
+				AppendFriendlyTypeName(argument, argument.GetGenericArguments(), sb);
+			}
 		}
 
-		sb.Append(name[..name.IndexOf('`')]);
-		sb.Append(" of ");
-		var arguments = type.GetGenericArguments();
-		for (var i = 0; i < arguments.Length; i++)
-		{
-			if (i != 0)
-				sb.Append(" and ");
-			AppendFriendlyTypeName(arguments[i], sb);
-		}
+		if (declaringType is null) return;
 
-		if (type.IsNested)
-			sb.Append(" in ").Append(GetName(type.DeclaringType!));
+		sb.Append(" in ");
+		AppendFriendlyTypeName(declaringType, arguments.Take(declaringArgumentCount).ToArray(), sb);
 	}
 
 	internal static bool IsMarkedAsNullable(this MemberInfo member)
