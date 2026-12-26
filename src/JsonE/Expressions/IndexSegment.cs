@@ -47,7 +47,7 @@ internal class IndexSegment : IContextAccessorSegment
 
 			if (index < 0)
 			{
-				if (-index < str.Length)
+				if (-index <= stringInfo.LengthInTextElements)
 				{
 					value = stringInfo.SubstringByTextElements(stringInfo.LengthInTextElements + index, 1);
 					return true;
@@ -56,7 +56,7 @@ internal class IndexSegment : IContextAccessorSegment
 				throw new InterpreterException("index out of bounds");
 			}
 			
-			if (index < str.Length)
+			if (index < stringInfo.LengthInTextElements)
 			{
 				value = stringInfo.SubstringByTextElements(index, 1);
 				return true;
