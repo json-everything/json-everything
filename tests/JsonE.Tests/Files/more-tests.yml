@@ -156,3 +156,28 @@ title:    switch defined check
 context:  {y: 10}
 template: {$switch: {'defined("x")': {$eval: 'x'}, $default: 20}}
 result:   20
+---
+title:    string index from end, first character
+context:  {}
+template: {$eval: "'abc'[-3]"}
+result:   a
+---
+title:    string index from end, single character
+context:  {}
+template: {$eval: "'a'[-1]"}
+result:   a
+---
+title:    string index from end, before first character
+context:  {}
+template: {$eval: "'abc'[-4]"}
+error:    'InterpreterError: index out of bounds'
+---
+title:    string index past end, with emoji
+context:  {}
+template: {$eval: "'a😀b'[3]"}
+error:    'InterpreterError: index out of bounds'
+---
+title:    string index from end, before first character, with emoji
+context:  {}
+template: {$eval: "'a😀😀b'[-5]"}
+error:    'InterpreterError: index out of bounds'
