@@ -1,7 +1,7 @@
 <!--
 Thank you for taking the time to develop and submit improvements to the project.
 
-Please be aware that, except in tiny cases like spelling mistakes in XML docs, it is much preferred that an issue be opened for any proposed changes so that they may be discussed before you start development.
+If you're unsure whether a change is wanted, please open an issue first so that it can be discussed.  If you're confident in the change, you can open a PR without an issue, but it may be declined if it's not a direction the project wishes to take.
 -->
 
 ### Description
@@ -21,13 +21,23 @@ Resolves ___     <!-- Use if these changes completely resolve the issue -->
 Relates to ___   <!-- Use if these changes relate to but do not resolve the issue -->
 Depends on ___   <!-- Use if these changes require other changes to be merged first -->
 
-### Organization
+### Background
 
-<!-- 
-Are you submitting this change on behalf of an organization?  If so, who?
+<!--
+If you linked an issue that discusses this change, delete this section.
+
+If there is no issue, this section is required.  Please include the following information:
+  - for a bug fix:
+    - the package version
+    - the operating system and .Net target, if relevant
+    - what happens, and what you expect to happen
+    - test code or steps to reproduce (you can point to the failing test in this PR)
+  - for an enhancement or new functionality:
+    - what this makes possible or simpler
+    - any alternatives you've considered
+  - for anything else (documentation, performance, cleanup):
+    - what this improves, with measurements if it's for performance
 -->
-- [ ] Organization: ___
-- [ ] Independent
 
 ### Checks
 

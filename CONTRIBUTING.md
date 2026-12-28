@@ -19,15 +19,18 @@ For bugs, please submit _minimal_ reproductions that demonstrate the problem you
 
 ## Submitting PRs
 
-Please be sure that an issue has been opened to allow for proper discussion _before_ submitting a PR.  **DO NOT simply open an issue and immediately open a PR to address it.**  If the project maintainers decide _not_ to merge your PR, you might feel you've wasted your time, and no one wants that.
+If you're unsure whether a change is wanted, please open an issue first so it can be discussed.  This is usually the case for new features, API changes, and behavior changes.  Once you've opened an issue, please wait for that discussion before submitting a PR.
+
+If you're confident in the change, feel free to open a PR directly.  Be aware that it may be declined if it's not a direction the project wishes to take.  A PR without an issue must include the information the issue would have contained, so fill in the _Background_ section of the PR template.
 
 > [!IMPORTANT]
-> Use the [template provided](https://github.com/json-everything/json-everything/blob/master/.github/pull_request_template.md), even if submitting PRs with the CLI or API.  .Net Foundation requires that all contributors have read and follow this guide and the [Code of Conduct](https://github.com/json-everything/json-everything/blob/master/CODE_OF_CONDUCT.md).  PRs that do not follow these guidelines will be closed without merging, even if they pass the build and add genuine value.
+> Use the [template provided](https://github.com/json-everything/json-everything/blob/master/.github/pull_request_template.md), even if submitting PRs with the CLI or API.  .Net Foundation requires that all contributors have read and follow this guide and the [Code of Conduct](https://github.com/json-everything/json-everything/blob/master/CODE_OF_CONDUCT.md).  PRs that do not follow these guidelines may be closed without merging, even if they pass the build and add genuine value.
 
 When submitting a PR for a bug fix, please follow this multistep process:
 
-1. Commit at least one test demonstrating the bug.  **Push this commit and create the PR.**  This triggers a build which runs the test.  This build should fail.
-2. Apply the bug fix, commit, and push to the PR.  This triggers the build again.  At this point the tests should pass.
+1. Create a PR with only testing that demonstrates the bug.  A build should automatically trigger to run the test(s).  This build should fail.
+   - If the build does not run, stop here until a maintainer can approve it.
+2. Push the fix.  This triggers the build again.  At this point the tests should pass.
 
 Following this procedure creates a sequence of builds which show that there was something wrong that was later fixed.
 
@@ -65,4 +68,4 @@ Anything in the [issues](https://github.com/json-everything/json-everything/issu
 
 Of primary focus is translating the [resource file](https://github.com/json-everything/json-everything/blob/master/src/JsonSchema/Localization/Resources.resx) into additional languages for _JsonSchema.Net_.
 
-Outside of this, PRs are welcome.  As mentioned above, for larger changes or changes to the API surface, it's preferred that there be some discussion in an issue before a PR is submitted.  Mainly, I don't want you to feel like you've wasted your time if changes are requested or the PR is ultimately closed unmerged.
+Outside of this, PRs are welcome.  See [Submitting PRs](#submitting-prs) for when to open an issue first.
