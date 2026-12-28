@@ -7,6 +7,7 @@
 
     <!-- Packed into JsonSchema.Net.Api; not shipped on its own. -->
     <IsPackable>false</IsPackable>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
 
     <EnforceExtendedAnalyzerRules>true</EnforceExtendedAnalyzerRules>
     <IsRoslynComponent>true</IsRoslynComponent>

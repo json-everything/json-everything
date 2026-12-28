@@ -41,6 +41,8 @@
 		<ProjectReference Include="..\..\src\JsonSchema.Api\JsonSchema.Api.csproj" />
 		<ProjectReference Include="..\TestHelpers\TestHelpers.csproj" />
 		<ProjectReference Include="..\..\src\JsonSchema.Api.Analyzer\JsonSchema.Api.Analyzer.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+		<!-- Build order only: the analyzer below loads the net10.0 output by path. -->
+		<ProjectReference Include="..\..\src\JsonSchema.Generation\JsonSchema.Generation.csproj" SetTargetFramework="TargetFramework=net10.0" ReferenceOutputAssembly="false" />
 		<!--
 			In a package, the analyzer's dependencies ship next to it in analyzers/dotnet/cs.
 			Referencing by project means supplying them here so the compiler can load them.

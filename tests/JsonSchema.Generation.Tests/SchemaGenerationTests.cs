@@ -397,4 +397,90 @@ public class SchemaGenerationTests
 
 		AssertEqual(expected, actual);
 	}
+
+	private class NestedGenericProperties
+	{
+		public List<List<int>> First { get; set; }
+		public List<List<int>> Second { get; set; }
+	}
+
+	[Test]
+	public void NestedGenericDefinitionName_ContainsEachTypeArgumentOnce()
+	{
+		JsonSchema expected = new JsonSchemaBuilder()
+			.Schema(MetaSchemas.Draft202012Id)
+			.Type(SchemaValueType.Object)
+			.Properties(
+				("First", new JsonSchemaBuilder().Ref("#/$defs/listOfListOfInt32")),
+				("Second", new JsonSchemaBuilder().Ref("#/$defs/listOfListOfInt32"))
+			)
+			.Defs(
+				("listOfListOfInt32", new JsonSchemaBuilder()
+					.Type(SchemaValueType.Array)
+					.Items(new JsonSchemaBuilder()
+						.Type(SchemaValueType.Array)
+						.Items(new JsonSchemaBuilder().Type(SchemaValueType.Integer))
+					)
+				)
+			);
+
+		JsonSchema actual = new JsonSchemaBuilder().FromType<NestedGenericProperties>();
+
+		AssertEqual(expected, actual);
+	}
+
+	private class GenericOuter<T>
+	{
+		public class Inner
+		{
+			public T Value { get; set; }
+		}
+
+		public class GenericInner<U>
+		{
+			public T OuterValue { get; set; }
+			public U InnerValue { get; set; }
+		}
+	}
+
+	private class TypesNestedInGenericTypeProperties
+	{
+		public GenericOuter<int>.Inner First { get; set; }
+		public GenericOuter<int>.Inner Second { get; set; }
+		public GenericOuter<int>.GenericInner<bool> Third { get; set; }
+		public GenericOuter<int>.GenericInner<bool> Fourth { get; set; }
+	}
+
+	[Test]
+	public void TypeNestedInGenericTypeDefinitionName_NamesEachTypeWithItsOwnArguments()
+	{
+		JsonSchema expected = new JsonSchemaBuilder()
+			.Schema(MetaSchemas.Draft202012Id)
+			.Type(SchemaValueType.Object)
+			.Properties(
+				("First", new JsonSchemaBuilder().Ref("#/$defs/innerInGenericOuterOfInt32InSchemaGenerationTests")),
+				("Second", new JsonSchemaBuilder().Ref("#/$defs/innerInGenericOuterOfInt32InSchemaGenerationTests")),
+				("Third", new JsonSchemaBuilder().Ref("#/$defs/genericInnerOfBooleanInGenericOuterOfInt32InSchemaGenerationTests")),
+				("Fourth", new JsonSchemaBuilder().Ref("#/$defs/genericInnerOfBooleanInGenericOuterOfInt32InSchemaGenerationTests"))
+			)
+			.Defs(
+				("innerInGenericOuterOfInt32InSchemaGenerationTests", new JsonSchemaBuilder()
+					.Type(SchemaValueType.Object)
+					.Properties(
+						("Value", new JsonSchemaBuilder().Type(SchemaValueType.Integer))
+					)
+				),
+				("genericInnerOfBooleanInGenericOuterOfInt32InSchemaGenerationTests", new JsonSchemaBuilder()
+					.Type(SchemaValueType.Object)
+					.Properties(
+						("OuterValue", new JsonSchemaBuilder().Type(SchemaValueType.Integer)),
+						("InnerValue", new JsonSchemaBuilder().Type(SchemaValueType.Boolean))
+					)
+				)
+			);
+
+		JsonSchema actual = new JsonSchemaBuilder().FromType<TypesNestedInGenericTypeProperties>();
+
+		AssertEqual(expected, actual);
+	}
 }

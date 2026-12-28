@@ -23,7 +23,7 @@ internal class ArraySchemaEmitter : ISchemaEmitter
 			if (type.ItemAttributes is { Count: > 0 })
 				SchemaCodeEmitter.EmitAttributes(sb, type.ItemAttributes, indent + "\t");
 			
-			sb.Append(")");
+			sb.Append(')');
 		}
 	}
 }

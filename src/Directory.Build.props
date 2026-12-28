@@ -8,6 +8,7 @@
     <SuppressTfmSupportBuildWarnings>true</SuppressTfmSupportBuildWarnings>
     <IsAotCompatible Condition="$([MSBuild]::IsTargetFrameworkCompatible('$(TargetFramework)', 'net7.0'))">true</IsAotCompatible>
     <PolySharpIncludeRuntimeSupportedAttributes>true</PolySharpIncludeRuntimeSupportedAttributes>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
 
     <IncludeSymbols>true</IncludeSymbols>
     <SymbolPackageFormat>snupkg</SymbolPackageFormat>
@@ -33,7 +34,7 @@
   </ItemGroup>
 
   <Target Name="CopyDocumentationXml" AfterTargets="PostBuildEvent" Condition="'$(IsPackable)' != 'false' and '$(DocumentationFile)' != ''">
-    <Copy SourceFiles="$(TargetDir)$(DocumentationFile)" DestinationFolder="$(MSBuildThisFileDirectory)..\doc-tool\xml\" SkipUnchangedFiles="True" OverwriteReadOnlyFiles="True" />
+    <Copy SourceFiles="@(FinalDocFile)" DestinationFolder="$(MSBuildThisFileDirectory)..\doc-tool\xml\" SkipUnchangedFiles="True" OverwriteReadOnlyFiles="True" />
   </Target>
 
 </Project>

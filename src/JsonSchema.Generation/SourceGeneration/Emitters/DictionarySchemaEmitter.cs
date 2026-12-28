@@ -28,7 +28,7 @@ internal class DictionarySchemaEmitter : ISchemaEmitter
 		                      valueType.OriginalDefinition.SpecialType == SpecialType.System_Nullable_T;
 
 		SchemaCodeEmitter.EmitSchemaForType(sb, valueType, isNullableValue, indent + "\t", context);
-		sb.Append(")");
+		sb.Append(')');
 	}
 
 	private static void EmitPropertyNames(StringBuilder sb, ITypeSymbol keyType, string indent, SchemaEmissionContext context)
