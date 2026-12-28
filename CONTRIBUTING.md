@@ -28,8 +28,8 @@ If you're confident in the change, feel free to open a PR directly.  Be aware th
 
 When submitting a PR for a bug fix, please follow this multistep process:
 
-1. Create a PR with only testing that demonstrates the bug.  A build should automatically trigger to run the test(s).  This build should fail.
-   - If the build does not run, stop here until a maintainer can approve it.
+1. Create a PR with only testing that demonstrates the bug.  A build should automatically trigger to run the test(s).  This build should fail, and a comment showing the test results should be added to the PR.
+   - **IMPORTANT** If the build does not run, **stop here** until a maintainer can approve it.
 2. Push the fix.  This triggers the build again.  At this point the tests should pass.
 
 Following this procedure creates a sequence of builds which show that there was something wrong that was later fixed.
