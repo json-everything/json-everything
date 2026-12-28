@@ -25,7 +25,7 @@ internal static class ExpressionParser
 		return expression!;
 	}
 
-	public static bool TryParse(ReadOnlySpan<char> source, ref int index, out ExpressionNode? expression, bool skipFunctions = false)
+	public static bool TryParse(ReadOnlySpan<char> source, ref int index, out ExpressionNode? expression)
 	{
 		int i = index;
 		var nestLevel = 0;

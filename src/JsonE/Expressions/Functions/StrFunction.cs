@@ -1,4 +1,5 @@
-﻿using System.Text.Json.Nodes;
+﻿using System.Globalization;
+using System.Text.Json.Nodes;
 using Json.JsonE.Operators;
 using Json.More;
 
@@ -19,9 +20,7 @@ internal class StrFunction : FunctionDefinition
 		if (val.TryGetValue(out bool b)) return b ? "true" : "false";
 
 		var num = val.GetNumber();
-		if (!num.HasValue)
-			throw new BuiltInException(CommonErrors.IncorrectArgType(_name));
-
-		return num.ToString();
+		return num?.ToString(CultureInfo.InvariantCulture) ??
+		       throw new BuiltInException(CommonErrors.IncorrectArgType(_name));
 	}
 }
