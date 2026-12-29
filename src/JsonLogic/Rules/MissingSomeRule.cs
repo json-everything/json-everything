@@ -16,6 +16,9 @@ namespace Json.Logic.Rules;
 [JsonConverter(typeof(MissingSomeRuleJsonConverter))]
 public class MissingSomeRule : Rule, IRule
 {
+	private static readonly JsonNode EmptyString = JsonValue.Create(string.Empty);
+
+
 	/// <summary>
 	/// The minimum number of keys that are required.
 	/// </summary>
@@ -78,9 +81,9 @@ public class MissingSomeRule : Rule, IRule
 			})
 			.ToList();
 
-		var missing = paths.Where(p => p.Value == null || p.Value.IsEquivalentTo(string.Empty))
+		var missing = paths.Where(p => p.Value == null || p.Value.IsEquivalentTo(EmptyString))
 			.Select(k => (JsonNode?)k.Path);
-		var found = paths.Count(p => p.Value != null && !p.Value.IsEquivalentTo(string.Empty));
+		var found = paths.Count(p => p.Value != null && !p.Value.IsEquivalentTo(EmptyString));
 
 		if (found < requiredCount)
 			return missing.ToJsonArray();
@@ -113,9 +116,9 @@ public class MissingSomeRule : Rule, IRule
 			})
 			.ToArray();
 
-		var missing = paths.Where(p => p.Value == null || p.Value.IsEquivalentTo(string.Empty))
+		var missing = paths.Where(p => p.Value == null || p.Value.IsEquivalentTo(EmptyString))
 			.Select(k => k.Path);
-		var found = paths.Count(p => p.Value != null && !p.Value.IsEquivalentTo(string.Empty));
+		var found = paths.Count(p => p.Value != null && !p.Value.IsEquivalentTo(EmptyString));
 
 		if (found < requiredCount)
 			return missing.ToJsonArray();
