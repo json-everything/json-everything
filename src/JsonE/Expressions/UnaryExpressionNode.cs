@@ -44,9 +44,6 @@ internal class UnaryExpressionParser : IOperandExpressionParser
 {
 	public bool TryParse(ReadOnlySpan<char> source, ref int index, out ExpressionNode? expression)
 	{
-		// currently only the "not" operator is known
-		// it expects a ! then either a comparison or logical expression
-
 		var i = index;
 		var nestLevel = 0;
 
@@ -71,8 +68,8 @@ internal class UnaryExpressionParser : IOperandExpressionParser
 			return false;
 		}
 
-		// parse comparison
-		if (!ExpressionParser.TryParse(source, ref i, out var right))
+		// parse operand
+		if (!ExpressionParser.TryParse(source, ref i, true, out var right))
 		{
 			expression = null;
 			return false;

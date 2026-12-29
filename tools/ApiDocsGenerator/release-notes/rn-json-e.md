@@ -4,11 +4,13 @@ title: JsonE.Net
 icon: fas fa-tag
 order: "09.12"
 ---
-# [3.1.2](https://github.com/json-everything/json-everything/pull/1098) {#release-e-3.1.2}
+# [3.1.2](https://github.com/json-everything/json-everything/pull/1116) {#release-e-3.1.2}
 
 [#1113](https://github.com/json-everything/json-everything/issues/1113) - Stringifying numbers should use invariant culture.  Thanks to [@TheNetherWatcher](https://github.com/TheNetherWatcher) for reporting.
 
-[#1114](https://github.com/json-everything/json-everything/issues/1114) - Thanks to [@TheNetherWatcher](https://github.com/TheNetherWatcher) for reporting and to [@muhammadaaribali](https://github.com/muhammadaaribali) for fixing.
+[#1114](https://github.com/json-everything/json-everything/issues/1114) - Thanks to [@TheNetherWatcher](https://github.com/TheNetherWatcher) for reporting and to [@muhammadaaribali](https://github.com/muhammadaaribali) for fixing ([#1115](https://github.com/json-everything/json-everything/pull/1115)).
+
+[#1105](https://github.com/json-everything/json-everything/issues/1105) - Thanks to [@nyxium-admin](https://github.com/nyxium-admin) for reporting.
 
 # [3.1.1](https://github.com/json-everything/json-everything/pull/1098) {#release-e-3.1.1}
 
