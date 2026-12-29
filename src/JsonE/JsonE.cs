@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
@@ -121,7 +122,7 @@ public static class JsonE
 		if (value.Length <= 2) return value;
 
 		var interpolated = value;
-		var starts = Enumerable.Range(0, value.Length - 2 + 1).Where(x => value.AsSpan(x, 2).SequenceEqual("${"));
+		var starts = Enumerable.Range(0, value.Length - 2 + 1).Where(x => value.AsSpan(x, 2) is "${");
 
 		var source = value.AsSpan();
 		foreach (var start in starts)
@@ -180,7 +181,7 @@ public static class JsonE
 				var n = val.GetNumber();
 				if (n.HasValue)
 				{
-					interpolated = interpolated.Replace(textToReplace, n.ToString());
+					interpolated = interpolated.Replace(textToReplace, n.Value.ToString(CultureInfo.InvariantCulture));
 					continue;
 				}
 				if (val.TryGetValue(out string? s))

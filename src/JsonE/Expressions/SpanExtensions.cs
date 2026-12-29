@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Globalization;
 using System.Text.Json.Nodes;
 
 namespace Json.JsonE.Expressions;
@@ -103,7 +104,7 @@ internal static class SpanExtensions
 						allowDash = span[end] == 'e';
 						end++;
 					}
-					node = decimal.Parse(span[i..end].ToString());
+					node = decimal.Parse(span[i..end].ToString(), CultureInfo.InvariantCulture);
 					i = end;
 					return true;
 				case '\'':

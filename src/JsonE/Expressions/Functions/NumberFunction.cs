@@ -1,4 +1,5 @@
-﻿using System.Text.Json.Nodes;
+﻿using System.Globalization;
+using System.Text.Json.Nodes;
 using Json.JsonE.Operators;
 
 namespace Json.JsonE.Expressions.Functions;
@@ -12,7 +13,7 @@ internal class NumberFunction : FunctionDefinition
 		if (arguments[0] is not JsonValue val || !val.TryGetValue(out string? str))
 			throw new InterpreterException(CommonErrors.IncorrectArgType(_name));
 
-		return decimal.TryParse(str, out var d)
+		return decimal.TryParse(str, NumberStyles.Any, CultureInfo.InvariantCulture, out var d)
 			? d
 			: throw new TemplateException("not a number");
 	}

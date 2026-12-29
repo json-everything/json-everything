@@ -12,11 +12,11 @@ internal static class JsonNodeExtensions
 {
 	public class Stringish
 	{
-		public string? Exact { get; }
-		public Regex? Pattern { get; }
+		private string? Exact { get; }
+		private Regex? Pattern { get; }
 
-		public Stringish(string a) => Exact = a;
-		public Stringish(Regex b) => Pattern = b;
+		private Stringish(string a) => Exact = a;
+		private Stringish(Regex b) => Pattern = b;
 
 		public bool Matches(string content)
 		{
