@@ -4,6 +4,10 @@ title: JsonLogic
 icon: fas fa-tag
 order: "09.11"
 ---
+# [7.0.1](https://github.com/json-everything/json-everything/pull/1112) {#release-logic-7.0.1}
+
+[#1108](https://github.com/json-everything/json-everything/issues/1108) - `missing_some` now treats a value that is `null` or an empty string as missing, matching `missing`.  Thanks to [@mohamed-elfrsisi](https://github.com/mohamed-elfrsisi) for the fix.
+
 # [7.0.0](https://github.com/json-everything/json-everything/pull/) {#release-logic-7.0.0}
 
 Rule arguments are now read as in the JavaScript implementation.  `{"!": 0}` and `{"!": [0]}` are the same rule.  An argument that is itself a literal array must be nested: `{"in": ["a", ["a", "b"]]}`.
