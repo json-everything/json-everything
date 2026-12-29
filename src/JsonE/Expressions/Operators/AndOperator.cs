@@ -4,7 +4,7 @@ namespace Json.JsonE.Expressions.Operators;
 
 internal class AndOperator : IShortcuttingBinaryOperator
 {
-	public int Precedence => 1;
+	public int Precedence => 2;
 
 	public JsonNode? Evaluate(JsonNode? left, JsonNode? right)
 	{

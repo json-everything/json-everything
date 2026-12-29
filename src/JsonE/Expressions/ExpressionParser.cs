@@ -25,7 +25,10 @@ internal static class ExpressionParser
 		return expression!;
 	}
 
-	public static bool TryParse(ReadOnlySpan<char> source, ref int index, out ExpressionNode? expression)
+	public static bool TryParse(ReadOnlySpan<char> source, ref int index, out ExpressionNode? expression) =>
+		TryParse(source, ref index, false, out expression);
+
+	internal static bool TryParse(ReadOnlySpan<char> source, ref int index, bool operandOnly, out ExpressionNode? expression)
 	{
 		int i = index;
 		var nestLevel = 0;
@@ -101,6 +104,13 @@ internal static class ExpressionParser
 				if (nestLevel == 0) continue;
 			}
 
+			if (operandOnly && nestLevel == 0)
+			{
+				// callers expect the index to be past any trailing whitespace
+				source.ConsumeWhitespace(ref i);
+				break;
+			}
+
 			var nextNest = nestLevel;
 			// parse operator
 			if (!OperatorRepository.TryGetBinary(source, ref i, out var op) || op is not IBinaryOperator binOp)
@@ -113,7 +123,7 @@ internal static class ExpressionParser
 				return false;
 			}
 
-			if (source[i] == '(')
+			while (i < source.Length && source[i] == '(')
 			{
 				nextNest++;
 				i++;
@@ -153,7 +163,7 @@ internal static class ExpressionParser
 			{
 				if (bin.Precedence < Precedence(binOp) || (bin.Operator is ExponentOperator && binOp is ExponentOperator))
 				{
-					while (bin.Right is BinaryExpressionNode bRight && (bin.Precedence < Precedence(binOp) || (bin.Operator is ExponentOperator && binOp is ExponentOperator)))
+					while (bin.Right is BinaryExpressionNode bRight && (bRight.Precedence < Precedence(binOp) || (bRight.Operator is ExponentOperator && binOp is ExponentOperator)))
 					{
 						bin = bRight;
 					}

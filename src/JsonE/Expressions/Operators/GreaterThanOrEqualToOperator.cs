@@ -6,7 +6,7 @@ namespace Json.JsonE.Expressions.Operators;
 
 internal class GreaterThanOrEqualToOperator : IBinaryOperator
 {
-	public int Precedence => 3;
+	public int Precedence => 5;
 
 	public JsonNode? Evaluate(JsonNode? left, JsonNode? right)
 	{

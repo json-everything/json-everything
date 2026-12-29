@@ -5,7 +5,7 @@ namespace Json.JsonE.Expressions.Operators;
 
 internal class MultiplyOperator : IBinaryOperator
 {
-	public int Precedence => 6;
+	public int Precedence => 7;
 
 	public JsonNode? Evaluate(JsonNode? left, JsonNode? right)
 	{
