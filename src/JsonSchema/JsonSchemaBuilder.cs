@@ -55,6 +55,37 @@ public class JsonSchemaBuilder
 	}
 
 	/// <summary>
+	/// Clears previous settings and copies a reference <see cref="JsonSchema"/>.
+	/// </summary>
+	/// <param name="schema">The schema to copy.</param>
+	/// <returns>
+	/// This builder, erased and containing a copy of the source schema.
+	///
+	/// If the source schema is a boolean schema, it will either return <see cref="True"/>
+	/// or <see cref="False"/> instead.  Be aware that these are read-only and will throw
+	/// <see cref="InvalidOperationException"/> when attempting to apply modifications.
+	/// </returns>
+	public JsonSchemaBuilder FromSchema(JsonSchema schema)
+	{
+		if (_readOnly)
+			throw new InvalidOperationException("Cannot edit the static builders.");
+
+		if (schema.BoolValue.HasValue)
+			return schema.BoolValue.Value ? True : False;
+
+		var obj = (JsonObject)Keywords;
+		obj.Clear();
+
+		var source = JsonObject.Create(schema.Root.Source)!;
+		foreach (var property in source)
+		{
+			obj[property.Key] = property.Value?.DeepClone();
+		}
+
+		return this;
+	}
+
+	/// <summary>
 	/// Adds a new keyword with a value.
 	/// </summary>
 	/// <param name="keyword">The keyword to add.</param>
